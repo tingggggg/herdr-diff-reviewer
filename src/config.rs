@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 /// What `--poll` says now, instead of reading its value as the repo path.
 const POLL_REMOVED: &str =
-    "--poll was removed: reviewr refreshes when something changes, not on a timer";
+    "--poll was removed: diff-reviewer refreshes when something changes, not on a timer";
 
 /// Resolved runtime configuration.
 #[derive(Clone, Debug)]

@@ -289,7 +289,7 @@ fn reviewrs_own_ref_write_is_quiet_and_another_panes_is_not() {
     let own = w.next();
     assert!(!own.git.contains(&GitChange::ReviewrRefs), "our own write: {own:?}");
 
-    r.git(&["update-ref", "refs/worktree/reviewr/base-pick", tree.trim()]);
+    r.git(&["update-ref", "refs/worktree/diff-reviewer/base-pick", tree.trim()]);
     assert!(w.next().git.contains(&GitChange::ReviewrRefs), "another pane's base pick");
 }
 
@@ -663,7 +663,7 @@ fn a_config_edit_and_an_editors_atomic_save_report_the_config() {
 fn reviewrs_index_copies_report_nothing() {
     let r = repo_with(&["a.txt"]);
     let w = Watched::start(&r);
-    // A turn snapshot stages into a private copy under `<git dir>/reviewr/` and writes objects.
+    // A turn snapshot stages into a private copy under `<git dir>/diff-reviewer/` and writes objects.
     herdr_diff_reviewer::git::snapshot_worktree(r.path()).unwrap();
     let batch = w.next();
     assert!(batch.is_empty(), "the index copy and its objects are reviewr's own: {batch:?}");

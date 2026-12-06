@@ -1983,7 +1983,7 @@ impl App {
             return "last-turn needs a newer herdr";
         }
         if self.herdr.last_turn == crate::turn::LastTurn::Raced {
-            return "the last turn started before reviewr could snapshot it";
+            return "the last turn started before diff-reviewer could snapshot it";
         }
         match self.herdr.agents_present {
             Some(false) => "no agent works here",
@@ -2044,8 +2044,9 @@ impl App {
     pub fn herdr_too_old(&mut self) {
         self.herdr.too_old = true;
         let (major, minor, patch) = crate::herdr_socket::MIN_VERSION;
-        self.status =
-            format!("herdr is too old for turns and focus: reviewr needs {major}.{minor}.{patch}");
+        self.status = format!(
+            "herdr is too old for turns and focus: diff-reviewer needs {major}.{minor}.{patch}"
+        );
     }
 
     /// Run the reload a closed modal or an ended gesture owes the open view.

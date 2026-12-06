@@ -78,7 +78,7 @@ pub(crate) fn plugin_id() -> String {
 }
 
 /// The label reviewr stamps on its pane and tab; display only, never identity.
-pub(crate) const LABEL: &str = "reviewr";
+pub(crate) const LABEL: &str = "diff-reviewer";
 
 /// The herdr binary herdr names, else `herdr` on `PATH`. An empty value names nothing.
 fn herdr_bin() -> String {
@@ -688,7 +688,7 @@ pub fn send_text(pane: &str, text: &str) -> Result<(), SendError> {
         return Err(HerdrError::Unanswered.into());
     };
     let request = serde_json::json!({
-        "id": "reviewr:send",
+        "id": "diff-reviewer:send",
         "method": "pane.send_text",
         "params": {"pane_id": pane, "text": pasted(text)},
     })
@@ -1254,12 +1254,15 @@ mod tests {
 
     #[test]
     fn only_a_result_reply_is_a_delivered_send() {
-        let ok = "{\"id\":\"reviewr:send\",\"result\":{\"type\":\"ok\"}}\n";
+        let ok = "{\"id\":\"diff-reviewer:send\",\"result\":{\"type\":\"ok\"}}\n";
         assert_eq!(super::reply_outcome(ok), Ok(()));
         // herdr's error reply echoes the id and carries the same envelope as a failed CLI call.
-        let gone = r#"{"id":"reviewr:send","error":{"code":"pane_not_found","message":"pane w8:p1 not found"}}"#;
+        let gone = r#"{"id":"diff-reviewer:send","error":{"code":"pane_not_found","message":"pane w8:p1 not found"}}"#;
         assert_eq!(super::reply_outcome(gone), Err(HerdrError::PaneGone));
-        assert_eq!(super::reply_outcome(r#"{"id":"reviewr:send"}"#), Err(HerdrError::Unreadable));
+        assert_eq!(
+            super::reply_outcome(r#"{"id":"diff-reviewer:send"}"#),
+            Err(HerdrError::Unreadable)
+        );
     }
 
     #[test]

@@ -254,7 +254,7 @@ So every other `agent_status` sends, `working` included. On 0.8.2, `agent list` 
 The write goes over herdr's socket API, and the focus stays on the CLI:
 
 ```
-{"id":"reviewr:send","method":"pane.send_text","params":{"pane_id":"<agent_pane>","text":"<paste>"}}
+{"id":"diff-reviewer:send","method":"pane.send_text","params":{"pane_id":"<agent_pane>","text":"<paste>"}}
 herdr agent focus <agent_pane>   # focus so the reviewer submits
 ```
 
@@ -284,7 +284,7 @@ socket request is the same call without the argv.
   busy pipe only until the send's deadline.
 - One request per connection. The server reads one line, answers with one line, and returns,
   which closes the connection. A few long-lived methods, such as `events.subscribe`, keep it open.
-- A success echoes the id: `{"id":"reviewr:send","result":{"type":"ok"}}`. An error echoes it too,
+- A success echoes the id: `{"id":"diff-reviewer:send","result":{"type":"ok"}}`. An error echoes it too,
   with the same `error` envelope the CLI prints. A transport error closes without a reply.
 - **The cap is 1 MiB per request line, newline excluded** (`MAX_INITIAL_REQUEST_BYTES`). Past it
   the server stops reading and drops the connection unanswered. It applies to the first line of

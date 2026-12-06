@@ -4,7 +4,9 @@ mod common;
 
 use common::Repo;
 use herdr_diff_reviewer::config::{PluginConfig, plugin_config_in};
-use herdr_diff_reviewer::forge::{Association, PrInputError, assoc_history, fetch_input, resolve_pick};
+use herdr_diff_reviewer::forge::{
+    Association, PrInputError, assoc_history, fetch_input, resolve_pick,
+};
 use herdr_diff_reviewer::git::{
     GitFail, PrLocalState, RepositoryIdentity, ahead_behind_oids, contains_commit,
 };

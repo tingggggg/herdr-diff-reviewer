@@ -116,7 +116,8 @@ fn main() {
 
     // Changes tab: set_diff = one `git diff` for both sides + two-side highlight + diff.
     // An untracked file reads raw, never through `git diff`.
-    if let Some(cf) = changed.iter().find(|f| f.kind != herdr_diff_reviewer::model::ChangeKind::Untracked)
+    if let Some(cf) =
+        changed.iter().find(|f| f.kind != herdr_diff_reviewer::model::ChangeKind::Untracked)
     {
         let path = cf.path.clone();
         let base = git::diff_base(git::head_oid(&repo));

@@ -67,7 +67,7 @@ there.
 ## Verify
 
 - `env -u HERDR_WORKSPACE_ID HERDR_PLUGIN_CONFIG_DIR="$(mktemp -d)" <plugin>/bin/herdr-diff-reviewer --action close`
-  prints `reviewr: no workspace context (invoke from inside herdr)`.
+  prints `diff-reviewer: no workspace context (invoke from inside herdr)`.
 - `herdr plugin action invoke close --plugin tingggggg.diff-reviewer` answers from the new manifest:
   its log entry ran `bin/herdr-diff-reviewer --action close`.
 - After the user reopens a pane, `ps -o lstart= -p $(pgrep -f herdr-diff-reviewer)` shows a start

@@ -148,7 +148,7 @@ impl Repo {
 
     /// Write `content` to the pick ref verbatim, as only a foreign writer could.
     pub fn write_raw_base_pick(&self, content: &str) {
-        self.plant_blob("refs/worktree/reviewr/base-pick", content);
+        self.plant_blob("refs/worktree/diff-reviewer/base-pick", content);
     }
 
     /// A leftover clone-wide pick from before the worktree-private cutover.

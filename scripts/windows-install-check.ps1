@@ -80,8 +80,8 @@ function Invoke-Install([string]$Root, [string]$BaseUrl) {
 }
 
 function Assert-Prefixed([string]$Row, $Lines) {
-    $stray = @($Lines | Where-Object { -not $_.StartsWith('reviewr: ') })
-    if ($stray.Count -gt 0) { Fail-Row $Row "lines without the 'reviewr: ' prefix: $($stray -join ' / ')" }
+    $stray = @($Lines | Where-Object { -not $_.StartsWith('diff-reviewer: ') })
+    if ($stray.Count -gt 0) { Fail-Row $Row "lines without the 'diff-reviewer: ' prefix: $($stray -join ' / ')" }
 }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $work 'releases') | Out-Null
@@ -102,7 +102,7 @@ try {
     $root = New-PluginRoot 'mismatch'
     $run = Invoke-Install $root $badUrl
     if ($run.Code -eq 0) { Fail-Row 'mismatch' 'exited 0' }
-    if (-not ($run.Lines -match '^reviewr: checksum mismatch')) { Fail-Row 'mismatch' 'no checksum mismatch line' }
+    if (-not ($run.Lines -match '^diff-reviewer: checksum mismatch')) { Fail-Row 'mismatch' 'no checksum mismatch line' }
     Assert-Prefixed 'mismatch' $run.Lines
     $bin = @(Get-ChildItem -LiteralPath (Join-Path $root 'bin') | ForEach-Object { $_.Name })
     if (($bin -join ',') -ne 'herdr-diff-reviewer.exe') { Fail-Row 'mismatch' "bin\ holds $($bin -join ', ')" }

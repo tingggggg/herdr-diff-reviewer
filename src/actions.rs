@@ -69,7 +69,7 @@ fn refused(why: impl Into<String>) -> Stop {
 pub fn run(name: &str) -> i32 {
     crate::log::init();
     let Some(action) = Action::parse(name) else {
-        eprintln!("reviewr: unknown action '{name}' (toggle | open | close | auto-open)");
+        eprintln!("diff-reviewer: unknown action '{name}' (toggle | open | close | auto-open)");
         return 1;
     };
     match act(action) {
@@ -80,11 +80,11 @@ pub fn run(name: &str) -> i32 {
             0
         }
         Ok(Some(line)) => {
-            println!("reviewr: {line}");
+            println!("diff-reviewer: {line}");
             0
         }
         Err(Stop::Config(error)) => {
-            eprintln!("reviewr: {error}");
+            eprintln!("diff-reviewer: {error}");
             1
         }
         Err(Stop::Refused(why)) if action == Action::AutoOpen => {
@@ -92,7 +92,7 @@ pub fn run(name: &str) -> i32 {
             0
         }
         Err(Stop::Refused(why)) => {
-            eprintln!("reviewr: {why}");
+            eprintln!("diff-reviewer: {why}");
             1
         }
     }
@@ -243,7 +243,7 @@ fn action_lock(ws: &str, bound: Duration) -> Result<File, Stop> {
             Err(TryLockError::WouldBlock) if Instant::now() < deadline => thread::sleep(LOCK_POLL),
             Err(TryLockError::WouldBlock) => {
                 return Err(refused(format!(
-                    "another reviewr action in {ws} is still running after {bound:?}"
+                    "another diff-reviewer action in {ws} is still running after {bound:?}"
                 )));
             }
             Err(TryLockError::Error(error)) => return Err(unusable(error)),
@@ -520,7 +520,7 @@ fn launch(pane: &str) -> Launch {
             _ => {}
         }
         if Instant::now() >= deadline {
-            logln!("opened pane {pane} not seen as reviewr after {VISIBLE_BOUND:?}");
+            logln!("opened pane {pane} not seen as diff-reviewer after {VISIBLE_BOUND:?}");
             return Launch::Unseen;
         }
         thread::sleep(VISIBLE_POLL);

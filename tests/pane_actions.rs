@@ -183,7 +183,7 @@ fn corrected_config_recovers_on_the_next_invocation() {
     let output = run("close", dir.path());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
     assert!(herdr_calls(dir.path()).contains("pane list --workspace workspace-1"));
 }
 
@@ -196,7 +196,7 @@ fn an_unknown_action_refuses_before_any_herdr_call() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         stderr(&output),
-        "reviewr: unknown action 'frobnicate' (toggle | open | close | auto-open)\n"
+        "diff-reviewer: unknown action 'frobnicate' (toggle | open | close | auto-open)\n"
     );
     assert!(output.stdout.is_empty());
     assert!(herdr_calls(dir.path()).is_empty());
@@ -382,7 +382,7 @@ fn a_failed_plugin_pane_open_refuses_an_action_and_stays_silent_for_the_event() 
 
     let output = run_open(dir.path());
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(stderr(&output), "reviewr: herdr plugin pane open failed\n");
+    assert_eq!(stderr(&output), "diff-reviewer: herdr plugin pane open failed\n");
 
     reset(dir.path());
     let event = worktree_event("worktree_created", "workspace-9", env!("CARGO_MANIFEST_DIR"), None);
@@ -543,7 +543,7 @@ fn a_pane_running_the_review_ui_counts_however_it_was_launched() {
 
     let output = run("open", dir.path());
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: already open (w1:p1) in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: already open (w1:p1) in workspace-1\n");
     assert!(
         !herdr_calls(dir.path()).contains("plugin pane open"),
         "an open over a live pane must not stack another"
@@ -552,7 +552,7 @@ fn a_pane_running_the_review_ui_counts_however_it_was_launched() {
     // `close` sweeps the same pane by the same live read, with a plain `pane close`.
     let output = run("close", dir.path());
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: closed w1:p1 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: closed w1:p1 in workspace-1\n");
     let calls = herdr_calls(dir.path());
     assert!(calls.lines().any(|l| l == "pane close w1:p1"), "{calls}");
 }
@@ -570,7 +570,11 @@ fn a_windows_pane_counts_through_its_one_reported_process() {
         let output = run("open", dir.path());
 
         assert!(output.status.success(), "{exe}: {}", stderr(&output));
-        assert_eq!(stdout(&output), "reviewr: already open (w1:p1) in workspace-1\n", "{exe}");
+        assert_eq!(
+            stdout(&output),
+            "diff-reviewer: already open (w1:p1) in workspace-1\n",
+            "{exe}"
+        );
     }
 }
 
@@ -580,21 +584,26 @@ fn a_review_ui_started_with_ui_flags_still_counts() {
     procinfo(
         dir.path(),
         "w1:p1",
-        &json!([process("herdr-diff-reviewer", &["herdr-diff-reviewer", "--base", "main", "/repo"])]),
+        &json!([process(
+            "herdr-diff-reviewer",
+            &["herdr-diff-reviewer", "--base", "main", "/repo"]
+        )]),
     );
 
     let output = run("close", dir.path());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: closed w1:p1 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: closed w1:p1 in workspace-1\n");
 }
 
 #[test]
 fn a_flag_run_never_counts_as_the_review_ui() {
     let dir = tempfile::tempdir().unwrap();
     // A non-UI flag run is not the review UI, so `open` opens over it.
-    let flag_runs: [&[&str]; 2] =
-        [&["herdr-diff-reviewer", "--action", "toggle"], &["herdr-diff-reviewer", "/repo", "--action"]];
+    let flag_runs: [&[&str]; 2] = [
+        &["herdr-diff-reviewer", "--action", "toggle"],
+        &["herdr-diff-reviewer", "/repo", "--action"],
+    ];
     for argv in flag_runs {
         reset(dir.path());
         procinfo(dir.path(), "w1:p1", &json!([process("herdr-diff-reviewer", argv)]));
@@ -617,7 +626,7 @@ fn the_flag_dispatch_matches_the_actions_anywhere_in_argv() {
     let mut close = action("close", dir.path());
     let output = close.args(["/some/repo"]).output().unwrap();
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
     let output = Command::new(reviewr_bin())
         .args(["/some/repo", "--action", "close"])
         .env("HERDR_PLUGIN_CONFIG_DIR", dir.path())
@@ -628,7 +637,7 @@ fn the_flag_dispatch_matches_the_actions_anywhere_in_argv() {
         .output()
         .unwrap();
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
 }
 
 #[test]
@@ -638,7 +647,7 @@ fn an_action_makes_a_state_dir_herdr_named_but_never_created() {
     let output =
         action("close", dir.path()).env("HERDR_PLUGIN_STATE_DIR", &state).output().unwrap();
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
     assert!(state.is_dir());
 }
 
@@ -659,7 +668,7 @@ fn close_sweeps_every_reviewr_pane_and_a_close_that_lost_the_race_still_converge
     let output = run("close", dir.path());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: closed w1:p1 w1:p3 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: closed w1:p1 w1:p3 in workspace-1\n");
     let calls = herdr_calls(dir.path());
     // Whole log lines, so `plugin pane close` cannot pass for `pane close`.
     assert!(calls.lines().any(|l| l == "pane close w1:p1"), "{calls}");
@@ -680,7 +689,7 @@ fn open_over_several_reviewr_panes_names_them_all() {
     let output = run("open", dir.path());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: already open (w1:p1 w1:p3) in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: already open (w1:p1 w1:p3) in workspace-1\n");
 }
 
 #[test]
@@ -695,7 +704,10 @@ fn a_close_that_fails_for_a_live_pane_sweeps_the_rest_then_refuses() {
     let output = run("close", dir.path());
 
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(stderr(&output), "reviewr: herdr pane close failed for w1:p1 in workspace-1\n");
+    assert_eq!(
+        stderr(&output),
+        "diff-reviewer: herdr pane close failed for w1:p1 in workspace-1\n"
+    );
     // The refusal comes after the sweep, so the panes herdr could close are closed.
     let calls = herdr_calls(dir.path());
     assert!(calls.lines().any(|l| l == "pane close w1:p3"), "{calls}");
@@ -709,7 +721,7 @@ fn a_gone_pane_skips_and_an_unreadable_read_refuses() {
     fs::write(&procfail, herdr_error("pane_not_found")).unwrap();
     let output = run("close", dir.path());
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
 
     // Any other read failure refuses.
     fs::write(&procfail, herdr_error("internal")).unwrap();
@@ -718,7 +730,7 @@ fn a_gone_pane_skips_and_an_unreadable_read_refuses() {
         assert_eq!(output.status.code(), Some(1), "{mode}");
         assert_eq!(
             stderr(&output),
-            "reviewr: herdr pane process-info failed in workspace-1\n",
+            "diff-reviewer: herdr pane process-info failed in workspace-1\n",
             "{mode}"
         );
     }
@@ -745,7 +757,7 @@ fn a_failed_pane_list_refuses_rather_than_reading_as_no_pane() {
     let output = run("close", dir.path());
 
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(stderr(&output), "reviewr: herdr pane list failed for workspace-1\n");
+    assert_eq!(stderr(&output), "diff-reviewer: herdr pane list failed for workspace-1\n");
 }
 
 #[cfg(unix)]
@@ -759,8 +771,11 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
     let root = tempfile::tempdir().unwrap();
     fs::create_dir_all(root.path().join("bin")).unwrap();
     fs::write(root.path().join("bin/herdr-diff-reviewer"), "#!/bin/sh\n").unwrap();
-    fs::set_permissions(root.path().join("bin/herdr-diff-reviewer"), fs::Permissions::from_mode(0o755))
-        .unwrap();
+    fs::set_permissions(
+        root.path().join("bin/herdr-diff-reviewer"),
+        fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
     let run_close = || {
         action("close", dir.path())
             .env("HERDR_PLUGIN_ROOT", root.path())
@@ -772,8 +787,9 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
     let output = run_close();
 
     assert!(output.status.success(), "{}", stderr(&output));
-    let state_link =
-        home.path().join(".local/state/herdr/plugins/tingggggg.diff-reviewer/bin/herdr-diff-reviewer");
+    let state_link = home
+        .path()
+        .join(".local/state/herdr/plugins/tingggggg.diff-reviewer/bin/herdr-diff-reviewer");
     assert_eq!(fs::read_link(&state_link).unwrap(), root.path().join("bin/herdr-diff-reviewer"));
     let bin_link = home.path().join(".local/bin/herdr-diff-reviewer");
     assert!(!bin_link.exists(), "~/.local/bin must not be created for the link");
@@ -796,8 +812,11 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
     // A re-point swaps the link in one step and leaves nothing beside it.
     let other = tempfile::tempdir().unwrap();
     fs::create_dir_all(other.path().join("bin")).unwrap();
-    fs::copy(root.path().join("bin/herdr-diff-reviewer"), other.path().join("bin/herdr-diff-reviewer"))
-        .unwrap();
+    fs::copy(
+        root.path().join("bin/herdr-diff-reviewer"),
+        other.path().join("bin/herdr-diff-reviewer"),
+    )
+    .unwrap();
     let done = std::sync::atomic::AtomicBool::new(false);
     let missing = std::thread::scope(|scope| {
         let reader = scope.spawn(|| {
@@ -863,7 +882,7 @@ fn a_wedged_config_dir_lookup_degrades_to_the_defaults_inside_the_bound() {
         action("close", dir.path()).env_remove("HERDR_PLUGIN_CONFIG_DIR").output().unwrap();
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
 }
 
 // --- Placement: the shape of the `plugin pane open` call.
@@ -875,7 +894,7 @@ fn an_open_reports_the_pane_it_opened() {
     let output = run_open(dir.path());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: opened w1:p9 (split) in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: opened w1:p9 (split) in workspace-1\n");
     let open = open_call(dir.path());
     assert_eq!(
         open,
@@ -967,7 +986,7 @@ fn a_split_with_no_pane_to_attach_to_refuses() {
         action("open", dir.path()).env("HERDR_PLUGIN_CONTEXT_JSON", context).output().unwrap();
 
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(stderr(&output), "reviewr: no pane to attach to in workspace-1\n");
+    assert_eq!(stderr(&output), "diff-reviewer: no pane to attach to in workspace-1\n");
     assert!(!herdr_calls(dir.path()).contains("plugin pane open"), "{}", herdr_calls(dir.path()));
 }
 
@@ -981,7 +1000,7 @@ fn tab_placement_open_names_its_fresh_tab() {
     assert!(output.status.success(), "{}", stderr(&output));
     assert!(open_call(dir.path()).contains("--placement tab --workspace workspace-1"));
     let calls = herdr_calls(dir.path());
-    assert!(calls.lines().any(|l| l == "tab rename w1:t9 reviewr"), "{calls}");
+    assert!(calls.lines().any(|l| l == "tab rename w1:t9 diff-reviewer"), "{calls}");
     // herdr#4283 leaves the client on the old tab, so a manual open switches to the new one.
     assert!(calls.lines().any(|l| l == "tab focus w1:t9"), "{calls}");
     assert!(!calls.contains("pane resize"), "a fresh tab has no split to size: {calls}");
@@ -1034,7 +1053,7 @@ fn an_open_waits_until_its_pane_reads_as_reviewr() {
     let output = run_open(dir.path());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: opened w1:p9 (split) in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: opened w1:p9 (split) in workspace-1\n");
     // Two empty reads, then the one that sees reviewr, and none after.
     assert_eq!(opened_pane_reads(dir.path()), 3, "{}", herdr_calls(dir.path()));
 }
@@ -1051,7 +1070,7 @@ fn an_open_whose_pane_never_reads_as_reviewr_succeeds_after_the_bound_and_says_s
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(
         stdout(&output),
-        "reviewr: opened w1:p9 (split) in workspace-1, not yet seen running\n"
+        "diff-reviewer: opened w1:p9 (split) in workspace-1, not yet seen running\n"
     );
     assert!(elapsed >= Duration::from_millis(5900), "returned before the bound: {elapsed:?}");
     assert!(elapsed < Duration::from_secs(15), "the wait is bounded: {elapsed:?}");
@@ -1068,7 +1087,7 @@ fn an_open_whose_pane_dies_at_launch_refuses_at_once() {
     let output = run_open(dir.path());
 
     assert_eq!(output.status.code(), Some(1), "{}", stdout(&output));
-    assert_eq!(stderr(&output), "reviewr: pane w1:p9 exited at launch in workspace-1\n");
+    assert_eq!(stderr(&output), "diff-reviewer: pane w1:p9 exited at launch in workspace-1\n");
     assert!(started.elapsed() < Duration::from_secs(3), "waited out the bound");
 }
 
@@ -1114,8 +1133,8 @@ fn two_concurrent_toggles_open_then_close() {
     assert_eq!(
         lines,
         [
-            "reviewr: closed w1:p9 in workspace-1\n".to_owned(),
-            "reviewr: opened w1:p9 (split) in workspace-1\n".to_owned(),
+            "diff-reviewer: closed w1:p9 in workspace-1\n".to_owned(),
+            "diff-reviewer: opened w1:p9 (split) in workspace-1\n".to_owned(),
         ]
     );
     let effects: Vec<_> = herdr_calls(dir.path())
@@ -1139,7 +1158,7 @@ fn an_explicit_action_waits_for_a_held_lock_and_proceeds_once_released() {
     let output = child.wait_with_output().unwrap();
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: opened w1:p9 (split) in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: opened w1:p9 (split) in workspace-1\n");
 }
 
 #[test]
@@ -1154,7 +1173,7 @@ fn an_explicit_action_refuses_once_the_lock_stays_held_past_the_bound() {
         assert_eq!(output.status.code(), Some(1), "{mode}");
         assert_eq!(
             stderr(&output),
-            "reviewr: another reviewr action in workspace-1 is still running after 57s\n",
+            "diff-reviewer: another diff-reviewer action in workspace-1 is still running after 57s\n",
             "{mode}"
         );
         assert!(output.stdout.is_empty(), "{mode}");
@@ -1226,7 +1245,7 @@ fn a_held_lock_holds_back_only_its_own_workspace() {
 
     assert!(started.elapsed() < Duration::from_secs(5), "an action waited on another workspace");
     assert!(toggle.status.success(), "{}", stderr(&toggle));
-    assert_eq!(stdout(&toggle), "reviewr: opened w1:p9 (split) in workspace-1\n");
+    assert_eq!(stdout(&toggle), "diff-reviewer: opened w1:p9 (split) in workspace-1\n");
     assert!(born.status.success(), "{}", stderr(&born));
     // The event read its own workspace instead of yielding to the held lock.
     let log = herdr_calls(dir.path());
@@ -1269,7 +1288,7 @@ fn a_lock_held_by_a_crashed_action_frees_the_next_one() {
     let output = run_with_context("toggle", dir.path(), &repo_context());
 
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(stdout(&output), "reviewr: opened w1:p9 (split) in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: opened w1:p9 (split) in workspace-1\n");
 }
 
 #[test]
@@ -1282,7 +1301,10 @@ fn an_action_without_a_plugin_state_dir_refuses_before_any_herdr_call() {
         .unwrap();
 
     assert_eq!(output.status.code(), Some(1));
-    assert_eq!(stderr(&output), "reviewr: no plugin state dir (invoke as a herdr plugin action)\n");
+    assert_eq!(
+        stderr(&output),
+        "diff-reviewer: no plugin state dir (invoke as a herdr plugin action)\n"
+    );
     assert!(herdr_calls(dir.path()).is_empty(), "{}", herdr_calls(dir.path()));
 }
 
@@ -1419,7 +1441,7 @@ fn a_refusal_names_the_rejected_live_cwd_too() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         stderr(&output),
-        format!("reviewr: no repo to review: '{}' (not a git repo)\n", dir.path().display())
+        format!("diff-reviewer: no repo to review: '{}' (not a git repo)\n", dir.path().display())
     );
 }
 
@@ -1576,7 +1598,7 @@ fn a_refusal_names_a_skipped_plugin_checkout() {
     assert_eq!(
         stderr(&output),
         format!(
-            "reviewr: no repo to review: '{}' (a plugin's checkout)\n",
+            "diff-reviewer: no repo to review: '{}' (a plugin's checkout)\n",
             plugin.path().display()
         )
     );
@@ -1627,7 +1649,7 @@ fn split_toggle_acts_on_the_focused_tabs_reviewr_only() {
     // `close` in tab 1 leaves tab 2's reviewr alone too.
     reset(dir.path());
     let output = run_with_context("close", dir.path(), &context);
-    assert_eq!(stdout(&output), "reviewr: nothing open in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: nothing open in workspace-1\n");
     assert!(!herdr_calls(dir.path()).contains("pane close"));
 
     // A reviewr in the focused tab is on screen: toggle closes it and nothing else.
@@ -1638,7 +1660,7 @@ fn split_toggle_acts_on_the_focused_tabs_reviewr_only() {
     );
     procinfo(dir.path(), "w1:p4", &json!([review_ui()]));
     let output = run_with_context("toggle", dir.path(), &context);
-    assert_eq!(stdout(&output), "reviewr: closed w1:p4 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: closed w1:p4 in workspace-1\n");
     assert!(!herdr_calls(dir.path()).contains("pane close w1:p3"));
 }
 
@@ -1661,7 +1683,7 @@ fn tab_placement_shows_the_worktrees_reviewr_tab_then_closes_it() {
 
     // Off screen: the first press takes you to it.
     let output = run_with_context("toggle", dir.path(), &tab_context(mine.path()));
-    assert_eq!(stdout(&output), "reviewr: showed w1:p5 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: showed w1:p5 in workspace-1\n");
     let calls = herdr_calls(dir.path());
     assert!(calls.lines().any(|l| l == "tab focus w1:t3"), "{calls}");
     assert!(!calls.contains("pane close") && !calls.contains("plugin pane open"), "{calls}");
@@ -1670,12 +1692,12 @@ fn tab_placement_shows_the_worktrees_reviewr_tab_then_closes_it() {
     reset(dir.path());
     let on_it = json!({"tab_id": "w1:t3", "focused_pane_id": "w1:p5"}).to_string();
     let output = run_with_context("toggle", dir.path(), &on_it);
-    assert_eq!(stdout(&output), "reviewr: closed w1:p5 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: closed w1:p5 in workspace-1\n");
 
     // `close` closes your worktree's reviewr tab from anywhere, and only that one.
     reset(dir.path());
     let output = run_with_context("close", dir.path(), &tab_context(mine.path()));
-    assert_eq!(stdout(&output), "reviewr: closed w1:p5 in workspace-1\n");
+    assert_eq!(stdout(&output), "diff-reviewer: closed w1:p5 in workspace-1\n");
     assert!(!herdr_calls(dir.path()).contains("pane close w1:p6"));
 }
 

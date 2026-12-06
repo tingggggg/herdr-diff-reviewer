@@ -291,7 +291,7 @@ fn send_dispatches_one_agent_directly_and_several_through_the_picker() {
     assert_eq!(
         socket.requests().last().unwrap(),
         &format!(
-            r#"{{"id":"reviewr:send","method":"pane.send_text","params":{{"pane_id":"w8:p2","text":"\u001b[200~{worktree}{NL}{NL}a.rs:2{NL}+beta{NL}two\u001b[201~"}}}}"#
+            r#"{{"id":"diff-reviewer:send","method":"pane.send_text","params":{{"pane_id":"w8:p2","text":"\u001b[200~{worktree}{NL}{NL}a.rs:2{NL}+beta{NL}two\u001b[201~"}}}}"#
         )
     );
     assert!(herdr_calls(&fake_dir).contains("agent focus w8:p2"), "a send focuses its pane");
@@ -405,7 +405,7 @@ fn a_send_consumes_the_comments_only_on_a_result_reply() {
     write_comment(&mut app, "naming");
     let worktree = worktree_line(&app);
     let request = format!(
-        r#"{{"id":"reviewr:send","method":"pane.send_text","params":{{"pane_id":"w8:p1","text":"\u001b[200~{worktree}{NL}{NL}a.rs:2{NL}+beta{NL}naming\u001b[201~"}}}}"#
+        r#"{{"id":"diff-reviewer:send","method":"pane.send_text","params":{{"pane_id":"w8:p1","text":"\u001b[200~{worktree}{NL}{NL}a.rs:2{NL}+beta{NL}naming\u001b[201~"}}}}"#
     );
 
     for (reply, status) in [
@@ -454,7 +454,7 @@ fn a_long_review_sends_whole_and_one_over_the_cap_refuses() {
     assert_eq!(
         socket.requests().last().unwrap(),
         &format!(
-            r#"{{"id":"reviewr:send","method":"pane.send_text","params":{{"pane_id":"w8:p1","text":"\u001b[200~{worktree}{NL}{NL}a.rs:2{NL}+beta{NL}{long}\u001b[201~"}}}}"#
+            r#"{{"id":"diff-reviewer:send","method":"pane.send_text","params":{{"pane_id":"w8:p1","text":"\u001b[200~{worktree}{NL}{NL}a.rs:2{NL}+beta{NL}{long}\u001b[201~"}}}}"#
         )
     );
 

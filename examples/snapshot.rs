@@ -452,7 +452,10 @@ fn frame_html(app: &App, w: u16, h: u16) -> String {
     let p = app.palette();
     let (base, text) = (
         hex(p.fill(herdr_diff_reviewer::roles::Fill::Base), "#000"),
-        hex(p.ink(herdr_diff_reviewer::roles::Ink::Text, herdr_diff_reviewer::roles::Fill::Base), "#fff"),
+        hex(
+            p.ink(herdr_diff_reviewer::roles::Ink::Text, herdr_diff_reviewer::roles::Fill::Base),
+            "#fff",
+        ),
     );
     let mut html = format!("<pre class=\"frame\" style=\"background:{base};color:{text}\">");
     for y in 0..h {

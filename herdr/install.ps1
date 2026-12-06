@@ -12,7 +12,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 $Name = 'herdr-diff-reviewer'
 # Every line this step prints starts with the plugin's name, as the action lines do.
-$Say = 'reviewr'
+$Say = 'diff-reviewer'
 $Repo = 'tingggggg/herdr-diff-reviewer'
 
 # The root from this script's place: herdr runs the build without the runtime env.

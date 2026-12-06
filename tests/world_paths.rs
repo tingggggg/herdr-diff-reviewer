@@ -10,7 +10,9 @@ use common::Repo;
 use herdr_diff_reviewer::app::{App, Tab};
 use herdr_diff_reviewer::model::{CommitPick, Scope};
 use herdr_diff_reviewer::wake::{Waker, channel};
-use herdr_diff_reviewer::world::{self, Refresh, WorldCompletion, WorldInput, WorldJob, WorldSnapshot};
+use herdr_diff_reviewer::world::{
+    self, Refresh, WorldCompletion, WorldInput, WorldJob, WorldSnapshot,
+};
 
 struct Worker {
     jobs: mpsc::Sender<WorldJob>,

@@ -2915,7 +2915,11 @@ fn started_turn(r: &Repo) -> (App, herdr_diff_reviewer::turn::TurnHost) {
 }
 
 /// A batch of `paths` the watcher reports at `at`.
-fn fed(host: &mut herdr_diff_reviewer::turn::TurnHost, at: std::time::Instant, paths: &[&str]) -> bool {
+fn fed(
+    host: &mut herdr_diff_reviewer::turn::TurnHost,
+    at: std::time::Instant,
+    paths: &[&str],
+) -> bool {
     let paths = Some(paths.iter().map(|p| (*p).to_string()).collect());
     host.on_worktree_change(&herdr_diff_reviewer::turn::Wrote { first: at, last: at, paths })
 }
@@ -2962,7 +2966,10 @@ fn a_write_racing_the_start_snapshot_empties_the_turn_and_says_why() {
     assert!(herdr_diff_reviewer::git::read_baseline_ref(r.path()).is_none(), "the ref is gone too");
     app.reload().unwrap();
     assert!(app.awaiting_turn());
-    assert_eq!(app.turn_wait_message(), "the last turn started before reviewr could snapshot it");
+    assert_eq!(
+        app.turn_wait_message(),
+        "the last turn started before diff-reviewer could snapshot it"
+    );
 }
 
 #[test]
@@ -3842,7 +3849,9 @@ fn the_pr_tab_detour_preserves_each_file_tab_state() {
 #[test]
 fn pr_navigator_walks_comments_only_and_clamps() {
     use herdr_diff_reviewer::app::Tab;
-    use herdr_diff_reviewer::forge::{Check, CheckStatus, Comment, CommentKind, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{
+        Check, CheckStatus, Comment, CommentKind, PrSnapshot, PrView,
+    };
 
     let finding = |author: &str| Comment {
         kind: CommentKind::Finding,
@@ -4017,7 +4026,8 @@ fn mouse(app: &mut App, keymap: &Keymap, kind: MouseEventKind) {
     let area = Rect::new(0, 0, 120, 40);
     let heights = vec![1usize; app.visible.len()];
     let event = MouseEvent { kind, column: 10, row: 10, modifiers: KeyModifiers::NONE };
-    handle_mouse(app, event, area, &heights, keymap, &herdr_diff_reviewer::export::Clipboard).unwrap();
+    handle_mouse(app, event, area, &heights, keymap, &herdr_diff_reviewer::export::Clipboard)
+        .unwrap();
 }
 
 #[test]
@@ -4970,13 +4980,18 @@ fn a_turn_report_moves_the_baseline_and_rebuilds_last_turn() {
     assert_eq!(app.agents_present(), Some(true));
     assert!(app.pr_pending.is_some(), "a turn's end schedules the PR refetch");
     assert!(landed.rebuild, "a new baseline rebuilds last-turn, paced");
-    let landed = herdr_diff_reviewer::land_herdr_event(&mut app, HerdrEvent::Turn(turn("cafe", None)));
+    let landed =
+        herdr_diff_reviewer::land_herdr_event(&mut app, HerdrEvent::Turn(turn("cafe", None)));
     assert_eq!(app.agents_present(), Some(true), "an undetermined member keeps the last answer");
     assert!(!landed.rebuild, "the same baseline rebuilds nothing");
-    let raced = TurnReport { last: herdr_diff_reviewer::turn::LastTurn::Raced, ..TurnReport::default() };
+    let raced =
+        TurnReport { last: herdr_diff_reviewer::turn::LastTurn::Raced, ..TurnReport::default() };
     herdr_diff_reviewer::land_herdr_event(&mut app, HerdrEvent::Turn(raced));
     assert!(app.awaiting_turn(), "a raced turn leaves last-turn empty");
-    assert_eq!(app.turn_wait_message(), "the last turn started before reviewr could snapshot it");
+    assert_eq!(
+        app.turn_wait_message(),
+        "the last turn started before diff-reviewer could snapshot it"
+    );
 }
 
 #[test]
@@ -5008,8 +5023,9 @@ fn coming_on_screen_refetches_the_pr_tab_and_reruns_an_open_search() {
     let session = |visible| HerdrEvent::Session(Session { me: None, visible });
     app.set_tab(Tab::Pr).unwrap();
     app.pr_pending = None;
-    let edge =
-        |app: &mut App, visible| herdr_diff_reviewer::land_herdr_event(app, session(visible)).visible;
+    let edge = |app: &mut App, visible| {
+        herdr_diff_reviewer::land_herdr_event(app, session(visible)).visible
+    };
     assert_eq!(edge(&mut app, false), Some(false), "the hide edge");
     assert!(app.pr_pending.is_none(), "a hidden pane asks for nothing");
     assert_eq!(edge(&mut app, true), Some(true), "the show edge");
@@ -5150,8 +5166,12 @@ fn a_superseded_job_owes_only_what_the_newer_one_does_not_read() {
     // `r` twice: the newer full read covers the older one, and its reveal carries the switch.
     let mut superseded = completion_for(&app, 3);
     superseded.reveal = true;
-    let newer =
-        herdr_diff_reviewer::LiveJob { generation: 4, full: true, reveal: true, ..Default::default() };
+    let newer = herdr_diff_reviewer::LiveJob {
+        generation: 4,
+        full: true,
+        reveal: true,
+        ..Default::default()
+    };
     let landing = herdr_diff_reviewer::land_world_completion(&mut app, superseded, &newer);
     assert!(
         matches!(&landing, herdr_diff_reviewer::Landing::Superseded(owed) if owed.is_empty()),
@@ -5173,7 +5193,8 @@ fn the_worker_coalesces_queued_jobs_keeping_their_flags() {
     use std::sync::mpsc;
     let dir = tempfile::tempdir().unwrap();
     let (job_tx, job_rx) = mpsc::channel();
-    let (res_tx, res_rx) = herdr_diff_reviewer::wake::channel(&herdr_diff_reviewer::wake::Waker::detached());
+    let (res_tx, res_rx) =
+        herdr_diff_reviewer::wake::channel(&herdr_diff_reviewer::wake::Waker::detached());
     let input = App::new(dir.path().to_path_buf(), Scope::Uncommitted, None).world_input();
     let mut newer = input.clone();
     newer.scope = Scope::Branch;
@@ -5917,8 +5938,12 @@ mod search_overlay {
         let (job_tx, job_rx) = std::sync::mpsc::channel();
         let (res_tx, res_rx) =
             herdr_diff_reviewer::wake::channel(&herdr_diff_reviewer::wake::Waker::detached());
-        let worker =
-            herdr_diff_reviewer::search::spawn(repo.path_buf(), cache.path().into(), job_rx, res_tx);
+        let worker = herdr_diff_reviewer::search::spawn(
+            repo.path_buf(),
+            cache.path().into(),
+            job_rx,
+            res_tx,
+        );
         job_tx.send(SearchJob::Query { generation: 1, query: "alpha_marker".into() }).unwrap();
 
         // A warming engine answers `indexing…` first and re-runs by itself.
@@ -6391,7 +6416,7 @@ fn typing_filters_and_enter_picks_the_highlight() {
         app.branch_base.winner.as_ref().map(herdr_diff_reviewer::git::ResolvedBase::name),
         Some("dev")
     );
-    let picked = r.git(&["show", "refs/worktree/reviewr/base-pick"]);
+    let picked = r.git(&["show", "refs/worktree/diff-reviewer/base-pick"]);
     assert_eq!(picked.trim(), "dev", "the pick persists in the private ref");
     assert!(
         app.entries.iter().any(|e| e.path == "a.rs"),
@@ -6504,10 +6529,11 @@ fn the_pr_target_row_sorts_first_and_says_so() {
     let r = based_repo();
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
-    app.pr = herdr_diff_reviewer::forge::PrView::Pr(Box::new(herdr_diff_reviewer::forge::PrSnapshot {
-        base_ref: "dev".to_string(),
-        ..common::pr_snapshot()
-    }));
+    app.pr =
+        herdr_diff_reviewer::forge::PrView::Pr(Box::new(herdr_diff_reviewer::forge::PrSnapshot {
+            base_ref: "dev".to_string(),
+            ..common::pr_snapshot()
+        }));
     app.open_base_picker();
     let bp = app.base_picker.as_ref().unwrap();
     let names: Vec<&str> = bp.rows.iter().map(herdr_diff_reviewer::app::BaseChoice::name).collect();
@@ -6617,7 +6643,10 @@ fn a_typed_revision_is_one_more_row_below_the_matches() {
     }
     assert!(app.base_probe_wait().is_none(), "an exact spelling is a row, not a revision");
     app.run_base_probe();
-    assert!(matches!(app.base_picker.as_ref().unwrap().probe, herdr_diff_reviewer::app::BaseProbe::Idle));
+    assert!(matches!(
+        app.base_picker.as_ref().unwrap().probe,
+        herdr_diff_reviewer::app::BaseProbe::Idle
+    ));
 }
 
 #[test]
@@ -6766,7 +6795,10 @@ fn typing_head_tilde_stores_the_spelling() {
         app.branch_base.winner.as_ref().map(herdr_diff_reviewer::git::ResolvedBase::name),
         Some("HEAD~1")
     );
-    assert_eq!(herdr_diff_reviewer::git::read_base_pick(r.path()).unwrap().as_deref(), Some("HEAD~1"));
+    assert_eq!(
+        herdr_diff_reviewer::git::read_base_pick(r.path()).unwrap().as_deref(),
+        Some("HEAD~1")
+    );
 
     r.write("a.rs", "three\n");
     r.commit_all("later");
@@ -6800,7 +6832,10 @@ fn enter_on_an_empty_list_probes_immediately() {
         app.branch_base.winner.as_ref().map(herdr_diff_reviewer::git::ResolvedBase::oid),
         Some(parent.as_str())
     );
-    assert_eq!(herdr_diff_reviewer::git::read_base_pick(r.path()).unwrap().as_deref(), Some("HEAD~1"));
+    assert_eq!(
+        herdr_diff_reviewer::git::read_base_pick(r.path()).unwrap().as_deref(),
+        Some("HEAD~1")
+    );
 }
 
 #[test]
@@ -6979,7 +7014,10 @@ fn a_text_drag_maps_tabs_and_wide_chars_and_extracts_source_text() {
     let (c2, r2) = sel_cell(&app, 2, 5);
     sel_mouse(&mut app, MouseEventKind::Down(MouseButton::Left), c0, r0);
     sel_mouse(&mut app, MouseEventKind::Drag(MouseButton::Left), c2, r2);
-    assert_eq!(herdr_diff_reviewer::drag_text(&app, SEL_AREA).as_deref(), Some("beta\n\tif x {\n日本 z"));
+    assert_eq!(
+        herdr_diff_reviewer::drag_text(&app, SEL_AREA).as_deref(),
+        Some("beta\n\tif x {\n日本 z")
+    );
     // A drag onto the tab's expansion cells selects the tab character itself.
     let (c1, r1) = sel_cell(&app, 1, 2);
     sel_mouse(&mut app, MouseEventKind::Drag(MouseButton::Left), c1, r1);
@@ -7148,7 +7186,10 @@ fn a_double_click_copies_the_word_and_settles_its_highlight() {
     terminal.draw(|f| herdr_diff_reviewer::ui::render(f, &app)).unwrap();
     let inner = herdr_diff_reviewer::ui::read_inner_rect(SEL_AREA, &app);
     let cell = terminal.backend().buffer().cell((inner.x + 5, inner.y)).unwrap();
-    assert_eq!(cell.style().bg, Some(app.palette().fill(herdr_diff_reviewer::roles::Fill::Selection)));
+    assert_eq!(
+        cell.style().bg,
+        Some(app.palette().fill(herdr_diff_reviewer::roles::Fill::Selection))
+    );
 
     // Any keypress clears the settled highlight.
     press(&mut app, &Keymap::default(), KeyCode::Char('j'));
@@ -8073,7 +8114,9 @@ fn edit_never_lands_a_commit_comment_on_a_worktree_line() {
     comment_on(&mut app, '+', "commit note");
     assert_eq!(
         app.store.get(0).unwrap().rev,
-        herdr_diff_reviewer::model::Rev::Commit(herdr_diff_reviewer::model::CommitPick::single(&shas[3]))
+        herdr_diff_reviewer::model::Rev::Commit(herdr_diff_reviewer::model::CommitPick::single(
+            &shas[3]
+        ))
     );
     // Under a worktree scope the commit comment isn't editable.
     app.set_scope(Scope::Uncommitted).unwrap();
@@ -8223,7 +8266,8 @@ fn a_poll_moves_the_pick_between_the_pick_row_and_the_list() {
     press(&mut app, &keymap, KeyCode::Char('v'));
     press(&mut app, &keymap, KeyCode::Char('j'));
     press(&mut app, &keymap, KeyCode::Enter);
-    let run = herdr_diff_reviewer::model::CommitPick { oldest: shas[1].clone(), newest: shas[2].clone() };
+    let run =
+        herdr_diff_reviewer::model::CommitPick { oldest: shas[1].clone(), newest: shas[2].clone() };
     assert_eq!(app.commit_pick, Some(run.clone()));
     // Reset below the run: the picker opens with the pick row above the one listed commit.
     r.git(&["reset", "-q", "--hard", &shas[0]]);
@@ -8267,7 +8311,9 @@ fn a_commit_comment_renders_only_while_the_scope_reads_that_commit() {
     comment_on(&mut app, '+', "commit note");
     assert_eq!(
         app.store.get(1).unwrap().rev,
-        herdr_diff_reviewer::model::Rev::Commit(herdr_diff_reviewer::model::CommitPick::single(&shas[2]))
+        herdr_diff_reviewer::model::Rev::Commit(herdr_diff_reviewer::model::CommitPick::single(
+            &shas[2]
+        ))
     );
     assert_eq!(app.comment_marks().1.len(), 1, "only the commit comment renders here");
 
@@ -8280,7 +8326,10 @@ fn a_commit_comment_renders_only_while_the_scope_reads_that_commit() {
     press(&mut app, &keymap, KeyCode::Enter);
     assert_eq!(
         app.commit_pick,
-        Some(herdr_diff_reviewer::model::CommitPick { oldest: shas[1].clone(), newest: shas[3].clone() })
+        Some(herdr_diff_reviewer::model::CommitPick {
+            oldest: shas[1].clone(),
+            newest: shas[3].clone()
+        })
     );
     app.select_file(file_row(&app, "two.rs")).unwrap();
     assert!(app.comment_marks().1.is_empty(), "another run's diff carries no card");
@@ -9484,8 +9533,9 @@ fn edit_in_the_rendered_view_opens_at_the_cursor_blocks_first_source_line() {
     let resolve = |app: &mut App| {
         let t = app.editor_request.take().expect("`e` names the file");
         let path = r.path().join(&t.path);
-        let cmd = herdr_diff_reviewer::editor::resolve(None, None, Some("vim"), || None, &path, t.line)
-            .unwrap();
+        let cmd =
+            herdr_diff_reviewer::editor::resolve(None, None, Some("vim"), || None, &path, t.line)
+                .unwrap();
         (t.line, cmd.args)
     };
 
@@ -10199,7 +10249,10 @@ fn the_diff_agrees_with_git_diff_under_any_line_ending_rule() {
 
         app.open_search();
         let results = herdr_diff_reviewer::search::SearchResults {
-            files: vec![herdr_diff_reviewer::search::FileHit { path: "a.txt".into(), spans: vec![] }],
+            files: vec![herdr_diff_reviewer::search::FileHit {
+                path: "a.txt".into(),
+                spans: vec![],
+            }],
             file_total: 1,
             ..Default::default()
         };
@@ -11191,7 +11244,10 @@ fn rendered_and_back_through_a_fold_returns_to_its_block() {
     };
     app.diff_cursor = (0..app.visible.len())
         .find(|&i| {
-            matches!(*app.visible[i].unified(), herdr_diff_reviewer::diff::Row::Rendered { src: 41, .. })
+            matches!(
+                *app.visible[i].unified(),
+                herdr_diff_reviewer::diff::Row::Rendered { src: 41, .. }
+            )
         })
         .unwrap();
     press(&mut app, &keymap, KeyCode::Char('m'));
@@ -11940,7 +11996,11 @@ fn a_text_drag_past_the_divider_copies_only_its_halfs_cells() {
     split_mouse(&mut app, MouseEventKind::Drag(MouseButton::Left), (divider + 10, y));
     // Past the edge the half scrolls; the extent stops at its last painted cell all the same.
     let painted = "x".repeat(edge.len() + app.h_scroll);
-    assert_eq!(herdr_diff_reviewer::drag_text(&app, SPLIT_AREA), Some(painted), "no hidden cell copies");
+    assert_eq!(
+        herdr_diff_reviewer::drag_text(&app, SPLIT_AREA),
+        Some(painted),
+        "no hidden cell copies"
+    );
     split_mouse(&mut app, MouseEventKind::Up(MouseButton::Left), (divider + 10, y));
 }
 

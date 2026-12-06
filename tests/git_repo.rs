@@ -596,8 +596,8 @@ fn the_pick_persists_in_a_private_worktree_ref() {
     let tree = snapshot_worktree(r.path()).unwrap();
     write_baseline_ref(r.path(), &tree).unwrap();
     assert_eq!(
-        ref_names(r.path(), "refs/worktree/reviewr"),
-        ["refs/worktree/reviewr/base-pick", "refs/worktree/reviewr/turn-base"]
+        ref_names(r.path(), "refs/worktree/diff-reviewer"),
+        ["refs/worktree/diff-reviewer/base-pick", "refs/worktree/diff-reviewer/turn-base"]
     );
     assert_eq!(ref_names(r.path(), "refs/reviewr"), reviewr_before);
     assert_eq!(r.git(&["status", "--porcelain"]).trim(), "");
@@ -739,7 +739,10 @@ fn a_missing_head_tilde_pick_is_skipped_and_reactivates() {
     write_base_pick(r.path(), "HEAD~1").unwrap();
 
     let status = resolve_base(r.path(), None).unwrap().status;
-    assert_eq!(status.winner.as_ref().map(herdr_diff_reviewer::git::ResolvedBase::name), Some("main"));
+    assert_eq!(
+        status.winner.as_ref().map(herdr_diff_reviewer::git::ResolvedBase::name),
+        Some("main")
+    );
     assert_eq!(status.skipped.as_deref(), Some("HEAD~1"));
 
     r.write("base.rs", "2\n");
@@ -1040,7 +1043,7 @@ fn an_untracked_file_past_the_big_file_threshold_is_binary() {
 #[test]
 fn a_dead_processs_index_copy_is_swept() {
     let r = Repo::init();
-    let home = r.path().join(".git/reviewr");
+    let home = r.path().join(".git/diff-reviewer");
     std::fs::create_dir_all(&home).unwrap();
     let copy = || tempfile::Builder::new().prefix("index-").tempdir_in(&home).unwrap();
     let dead = copy().keep();
@@ -1076,7 +1079,7 @@ fn index_copies_live_in_the_git_dir_and_a_seeded_snapshot_is_the_worktree() {
     r.write("c.txt", "new\n");
     let snapshot = herdr_diff_reviewer::git::snapshot_worktree(r.path()).unwrap();
 
-    let home = r.path().join(".git/reviewr");
+    let home = r.path().join(".git/diff-reviewer");
     let copies = std::fs::read_dir(&home).unwrap().flatten();
     assert!(copies.into_iter().any(|e| e.file_name().to_string_lossy().starts_with("index-")));
     // git's own tree of the same worktree, from a throwaway index.
@@ -1500,9 +1503,9 @@ fn baseline_ref_round_trips_under_the_private_namespace() {
     write_baseline_ref(r.path(), &tree).unwrap();
     assert_eq!(read_baseline_ref(r.path()).as_deref(), Some(tree.as_str()));
 
-    assert!(!r.git(&["branch", "-a"]).contains("reviewr"), "the baseline is not a branch");
+    assert!(!r.git(&["branch", "-a"]).contains("diff-reviewer"), "the baseline is not a branch");
     assert!(
-        r.git(&["show-ref"]).contains("refs/worktree/reviewr/turn-base"),
+        r.git(&["show-ref"]).contains("refs/worktree/diff-reviewer/turn-base"),
         "the baseline lives under the private worktree namespace"
     );
 }
@@ -1856,10 +1859,10 @@ fn reading_a_touched_file_never_rewrites_the_index() {
     let ours: Vec<_> = std::fs::read_dir(r.path().join(".git"))
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
-        .filter(|name| name.starts_with("reviewr"))
+        .filter(|name| name.starts_with("diff-reviewer"))
         .collect();
-    assert_eq!(ours, ["reviewr"], "reviewr left {ours:?} in .git");
-    let copies = std::fs::read_dir(r.path().join(".git/reviewr")).unwrap().flatten();
+    assert_eq!(ours, ["diff-reviewer"], "reviewr left {ours:?} in .git");
+    let copies = std::fs::read_dir(r.path().join(".git/diff-reviewer")).unwrap().flatten();
     assert!(copies.into_iter().all(|e| e.file_name().to_string_lossy().starts_with("index-")));
 }
 

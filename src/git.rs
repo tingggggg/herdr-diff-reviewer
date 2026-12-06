@@ -1605,8 +1605,8 @@ fn parse_sides(out: &str) -> Option<DiffSides> {
 
 // --- base pick: one spelling per worktree, a blob under a worktree-private ref.
 
-const BASE_PICK_REF: &str = "refs/worktree/reviewr/base-pick";
-const TURN_BASE_REF: &str = "refs/worktree/reviewr/turn-base";
+const BASE_PICK_REF: &str = "refs/worktree/diff-reviewer/base-pick";
+const TURN_BASE_REF: &str = "refs/worktree/diff-reviewer/turn-base";
 
 /// What this process last wrote to each private ref (`None`: deleted), so the watcher drops its own writes.
 static OWN_REF_WRITES: Mutex<Vec<(PathBuf, &str, Option<String>)>> = Mutex::new(Vec::new());
@@ -1821,7 +1821,7 @@ const COPY_PREFIX: &str = "index-";
 
 /// Where `repo`'s index copies live: its own git dir, on disk beside the index they copy.
 fn copies_dir(repo: &Path) -> Result<PathBuf> {
-    Ok(git_dir(repo)?.join("reviewr"))
+    Ok(git_dir(repo)?.join("diff-reviewer"))
 }
 
 /// A private index copy under the git dir, never the real index; its `lock` marks it live.

@@ -2486,7 +2486,9 @@ mod search_screen_render {
     use herdr_diff_reviewer::app::{App, Mode, Tab};
     use herdr_diff_reviewer::keymap::default_keymap;
     use herdr_diff_reviewer::land_search_completion;
-    use herdr_diff_reviewer::search::{CodeHit, FileHit, SearchCompletion, SearchOutcome, SearchResults};
+    use herdr_diff_reviewer::search::{
+        CodeHit, FileHit, SearchCompletion, SearchOutcome, SearchResults,
+    };
     use herdr_diff_reviewer::{handle_key, handle_mouse, ui};
     use ratatui::crossterm::event::{
         KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
@@ -3334,7 +3336,8 @@ fn the_branch_header_names_the_base_and_its_click_opens_the_picker() {
         modifiers: KeyModifiers::NONE,
     };
     let keymap = app.keymap().clone();
-    handle_mouse(&mut app, click, AREA, &[], &keymap, &herdr_diff_reviewer::export::Clipboard).unwrap();
+    handle_mouse(&mut app, click, AREA, &[], &keymap, &herdr_diff_reviewer::export::Clipboard)
+        .unwrap();
     let frame = render(&app);
     assert!(frame.contains("base · 3 branches"), "the click opens the picker popup");
     assert!(frame.contains("dev"), "the sibling branch is a row");
@@ -4388,10 +4391,11 @@ fn a_row_shows_one_ref_by_what_matters_most() {
     app.close_commit_picker();
 
     // The open PR's head outranks every ref.
-    app.pr = herdr_diff_reviewer::forge::PrView::Pr(Box::new(herdr_diff_reviewer::forge::PrSnapshot {
-        head_oid: shas[3].clone(),
-        ..common::pr_snapshot()
-    }));
+    app.pr =
+        herdr_diff_reviewer::forge::PrView::Pr(Box::new(herdr_diff_reviewer::forge::PrSnapshot {
+            head_oid: shas[3].clone(),
+            ..common::pr_snapshot()
+        }));
     app.open_commit_picker();
     let out = render(&app);
     let top = out.lines().skip(1).find(|l| l.contains(&shas[3][..7])).unwrap();

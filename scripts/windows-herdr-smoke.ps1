@@ -49,7 +49,7 @@ try {
     $open = Invoke-PluginAction toggle -Plugin $plugin
     Write-Host "toggle: exit $($open.exit_code): $($open.stdout)$($open.stderr)"
     $pane = @(Get-PaneIds $ws.Workspace | Where-Object { $_ -ne $ws.Pane })
-    if ($open.exit_code -ne 0 -or $pane.Count -ne 1 -or $open.stdout -notmatch "^reviewr: opened $($pane[0]) ") {
+    if ($open.exit_code -ne 0 -or $pane.Count -ne 1 -or $open.stdout -notmatch "^diff-reviewer: opened $($pane[0]) ") {
         throw "the first toggle did not open one reviewr pane (panes: $($pane -join ', '))"
     }
     $pane = $pane[0]
@@ -91,7 +91,7 @@ try {
 
     $close = Invoke-PluginAction toggle -Plugin $plugin
     Write-Host "toggle: exit $($close.exit_code): $($close.stdout)$($close.stderr)"
-    if ($close.exit_code -ne 0 -or $close.stdout -notmatch "^reviewr: closed $pane ") {
+    if ($close.exit_code -ne 0 -or $close.stdout -notmatch "^diff-reviewer: closed $pane ") {
         throw "the second toggle did not close $pane"
     }
     Wait-For "pane $pane to close" {

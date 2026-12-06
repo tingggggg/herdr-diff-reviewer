@@ -35,7 +35,7 @@ pub enum GitChange {
     IgnoreRules,
     /// An attribute rule: what counts as binary or diffable.
     Attributes,
-    /// A private ref under `refs/worktree/reviewr/` another process wrote; reviewr's own writes drop.
+    /// A private ref under `refs/worktree/diff-reviewer/` another process wrote; reviewr's own writes drop.
     ReviewrRefs,
 }
 
@@ -465,7 +465,7 @@ fn classify(layout: &Layout, path: &Path) -> Class {
     Class::Worktree(rel)
 }
 
-/// Inside this worktree's own git directory; reviewr's index copies under `reviewr/` drop.
+/// Inside this worktree's own git directory; reviewr's index copies under `diff-reviewer/` drop.
 fn classify_git_dir(rel: &Path) -> Class {
     let rel = slash(rel);
     if is_lock(&rel) {
@@ -784,7 +784,7 @@ impl State {
         }
         let head = head_branch(dir);
         for name in moved {
-            if name.starts_with("refs/worktree/reviewr/") {
+            if name.starts_with("refs/worktree/diff-reviewer/") {
                 let value = std::fs::read_to_string(dir.join(name)).ok();
                 if !crate::git::is_own_ref_write(dir, name, value.as_deref().map(str::trim)) {
                     batch.git.insert(GitChange::ReviewrRefs);
@@ -1410,8 +1410,8 @@ mod tests {
             "/w/.git/worktrees/other/index",
             "/w/.git/worktrees/other/HEAD",
             "/w/.git/modules/sub/index",
-            "/w/.git/reviewr/index-12-ab/index",
-            "/w/.git/reviewr/index-12-ab/index.lock",
+            "/w/.git/diff-reviewer/index-12-ab/index",
+            "/w/.git/diff-reviewer/index-12-ab/index.lock",
         ] {
             assert_eq!(c(&l, noise), Class::Drop, "{noise} changes nothing a refresh shows");
         }
@@ -1427,8 +1427,8 @@ mod tests {
             Class::Git(GitChange::Config)
         );
         assert_eq!(
-            c(&l, "/main/.git/worktrees/feature/refs/worktree/reviewr/base-pick"),
-            Class::Ref("refs/worktree/reviewr/base-pick".into())
+            c(&l, "/main/.git/worktrees/feature/refs/worktree/diff-reviewer/base-pick"),
+            Class::Ref("refs/worktree/diff-reviewer/base-pick".into())
         );
         assert_eq!(
             c(&l, "/main/.git/refs/remotes/origin/main"),
@@ -1442,7 +1442,7 @@ mod tests {
             "/main/.git/worktrees/other/index",
             "/main/.git/worktrees/other/config.worktree",
             "/main/.git/objects/ab/cdef",
-            "/main/.git/worktrees/feature/reviewr/index-7-cd/index",
+            "/main/.git/worktrees/feature/diff-reviewer/index-7-cd/index",
         ] {
             assert_eq!(c(&l, noise), Class::Drop, "{noise} is another worktree's or noise");
         }

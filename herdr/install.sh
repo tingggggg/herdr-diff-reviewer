@@ -4,7 +4,7 @@ set -euo pipefail
 
 NAME="herdr-diff-reviewer"
 # Every line this step prints starts with the plugin's name, as the action lines do.
-SAY="reviewr"
+SAY="diff-reviewer"
 REPO="tingggggg/herdr-diff-reviewer"
 
 # The root from this script's place: build commands may not receive herdr's runtime env.

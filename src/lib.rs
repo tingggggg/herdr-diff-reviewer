@@ -851,7 +851,7 @@ pub fn land_herdr_event(app: &mut App, event: crate::herdr_socket::HerdrEvent) -
         // Until herdr is back, assume the pane is on screen: stale work costs less than a stale view.
         HerdrEvent::Lost => Heard { visible: app.sync_herdr_session(None, true), rebuild: false },
         HerdrEvent::TooOld(version) => {
-            logln!("herdr {version} is older than reviewr needs");
+            logln!("herdr {version} is older than diff-reviewer needs");
             app.herdr_too_old();
             Heard::default()
         }
