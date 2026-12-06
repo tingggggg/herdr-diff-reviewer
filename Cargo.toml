@@ -32,7 +32,7 @@ ignore = "0.4.33"
 palette = { version = "0.7.7", default-features = false, features = ["std"] }
 # herdr and the forge CLIs run in a process group (unix) or job object (Windows), so ending a
 # run ends its whole tree, `az.cmd`'s python included.
-process-wrap = { version = "10.0.1", default-features = false, features = ["std", "process-group", "job-object"] }
+process-wrap = { version = "11.0.0", default-features = false, features = ["std", "process-group", "job-object"] }
 pulldown-cmark = { version = "0.13.6", default-features = false }
 ratatui = "0.30"
 serde = { version = "1", features = ["derive"] }
