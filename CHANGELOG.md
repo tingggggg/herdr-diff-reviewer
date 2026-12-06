@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Review a folder of repos**: opened on a folder that holds several git repos and folders without git, reviewr shows every folder's changes in one file tree. A folder without git compares against a snapshot taken when the pane first opens there, kept in a private shadow repo outside the folder.
+- **Mark reviewed** (`M` `M`, or the `snapshot` plugin action, pane open or not) retakes that snapshot, so only what changes next shows in the folders without git.
+- **`scripts/playground.sh`** builds a demo workspace (docs and notes without git beside three repos) and plays an agent's two review rounds on it.
+
+### Removed
+- The README demo GIF, until one shows the folder review.
+
 ## [0.52.2] — 2026-11-15
 
 ### Fixed

@@ -36,6 +36,7 @@ mod text;
 pub mod theme;
 pub mod turn;
 pub mod ui;
+pub mod units;
 pub mod wake;
 pub mod watch;
 pub mod world;
@@ -70,11 +71,16 @@ use crate::model::{Scope, Side};
 pub fn run() -> Result<()> {
     let mut cfg = Config::from_env();
     log::init();
+    // A folder that is no repo but holds repos or plain folders reviews them all in one tree.
+    let units_note = units::start(&cfg.repo);
     // The config settles before the first paint, so the first frame is the final layout; a wedged
     // herdr holds it at most 2s, then the defaults paint (issue #4).
     cfg.plugin_config_dir = config::resolve_config_dir(herdr::plugin_config_dir);
     let initial_config = config::plugin_config(cfg.plugin_config_dir.as_deref());
     let mut app = app_for(&cfg, &initial_config);
+    if let Some(note) = units_note {
+        app.status = note;
+    }
 
     let mut screen = Screen::claim();
     // A cosmetic label, stamped on its own thread; identity is the process.
@@ -1874,6 +1880,9 @@ fn dispatch_key(app: &mut App, key: KeyEvent, area: Rect, keymap: &Keymap) -> Re
     if !matches!(action, Some(K::NextHunk | K::PrevHunk)) && key.code != Esc {
         app.disarm_cross();
     }
+    if action != Some(K::MarkReviewed) {
+        app.disarm_mark();
+    }
 
     // The agent picker is strictly modal, so a habitual `q` or `y` can't lose the review.
     if app.mode == Mode::Picker {
@@ -2025,6 +2034,7 @@ fn dispatch_key(app: &mut App, key: KeyEvent, area: Rect, keymap: &Keymap) -> Re
             K::BasePick => app.open_base_picker(),
             K::CommitPick => app.open_commit_picker(),
             K::WorktreePick => app.open_worktree_picker(),
+            K::MarkReviewed => app.mark_reviewed(),
             K::Select => app.toggle_select(),
             K::Comment => app.start_comment(),
             // `delete` needs the diff focused, never an off-screen cursor; `edit` works anywhere.

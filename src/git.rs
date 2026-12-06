@@ -14,8 +14,16 @@ fn git_command(repo: &Path) -> std::process::Command {
     #[cfg(test)]
     GIT_COMMANDS.with(|n| n.set(n.get() + 1));
     let mut cmd = crate::proc::command("git");
-    cmd.arg("-C")
-        .arg(repo)
+    cmd.arg("-C").arg(repo);
+    // A plain folder of a multi-repo review reads through its shadow repository.
+    if let Some(shadow) = crate::units::shadow_for(repo) {
+        let mut git_dir = std::ffi::OsString::from("--git-dir=");
+        git_dir.push(&shadow.git_dir);
+        let mut work_tree = std::ffi::OsString::from("--work-tree=");
+        work_tree.push(&shadow.folder);
+        cmd.arg(git_dir).arg(work_tree);
+    }
+    cmd
         // Single-threaded, so a refresh's wall time bounds its CPU (the pacing budget's measure).
         .args(["-c", "diff.autoRefreshIndex=false", "-c", "core.preloadIndex=false"])
         .args(["-c", "index.threads=1"])

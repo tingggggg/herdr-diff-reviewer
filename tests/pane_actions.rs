@@ -196,7 +196,7 @@ fn an_unknown_action_refuses_before_any_herdr_call() {
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         stderr(&output),
-        "diff-reviewer: unknown action 'frobnicate' (toggle | open | close | auto-open)\n"
+        "diff-reviewer: unknown action 'frobnicate' (toggle | open | close | auto-open | snapshot)\n"
     );
     assert!(output.stdout.is_empty());
     assert!(herdr_calls(dir.path()).is_empty());
@@ -432,7 +432,7 @@ fn manifest_runs_the_binary_directly_for_every_pane_action_and_event() {
         ids.push(id.to_owned());
     }
     ids.sort_unstable();
-    assert_eq!(ids, ["close", "open", "toggle"]);
+    assert_eq!(ids, ["close", "open", "snapshot", "toggle"]);
 
     let mut auto_open_events = commands("events")
         .into_iter()
@@ -1432,16 +1432,21 @@ fn open_takes_the_focused_panes_cwd_not_another_panes() {
 #[test]
 fn a_refusal_names_the_rejected_live_cwd_too() {
     let dir = tempfile::tempdir().unwrap();
-    // The refusal names the live directory it rejected.
+    // The refusal names the live directory it rejected: an empty one, as a folder with files
+    // would open as a plain folder.
+    let empty = tempfile::tempdir().unwrap();
     let context = json!({"focused_pane_id": "w1:p1"}).to_string();
-    pane_with_cwd(dir.path(), "w1:p1", dir.path());
+    pane_with_cwd(dir.path(), "w1:p1", empty.path());
 
     let output = run_with_context("open", dir.path(), &context);
 
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(
         stderr(&output),
-        format!("diff-reviewer: no repo to review: '{}' (not a git repo)\n", dir.path().display())
+        format!(
+            "diff-reviewer: no repo to review: '{}' (no git repo or folder)\n",
+            empty.path().display()
+        )
     );
 }
 

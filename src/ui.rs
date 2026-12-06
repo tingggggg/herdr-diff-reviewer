@@ -2954,6 +2954,8 @@ fn action_key_label(app: &App, action: FooterAction) -> (String, String) {
         A::MovePickerRow => (format!("1-9 {} {}", hint(K::Down), hint(K::Up)), "move"),
         A::BasePick => (hint(K::BasePick), "base"),
         A::WorktreePick => (hint(K::WorktreePick), "worktrees"),
+        A::MarkReviewed if app.mark_armed() => (hint(K::MarkReviewed), "again: mark reviewed"),
+        A::MarkReviewed => (hint(K::MarkReviewed), "mark reviewed"),
         A::PickWorktreeRow => ("enter".into(), "switch"),
         A::SwitchDiscard => {
             let to = app.switch_question().map_or("", |c| c.name.as_str());

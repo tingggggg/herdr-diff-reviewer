@@ -15,8 +15,8 @@ comment on lines, and send the comments back.
 > herdr-diff-reviewer extends it for multi-repo workspaces and adds review features that upstream does not cover.
 > It installs as its own plugin, `tingggggg.diff-reviewer`.
 
-![demo](assets/demo.gif)
-
+- **Folder of repos** — open on a folder that holds several repos and folders without git, and
+  every folder's changes show in one file tree. [More below](#review-a-folder-of-repos).
 - **Diff review** — the agent's changes, syntax-highlighted.
 - **Unified and split views** — one column or side by side, flip with `|`.
 - **Four diff scopes** — uncommitted, branch, last turn, commits.
@@ -32,6 +32,61 @@ comment on lines, and send the comments back.
 - **Themes** — 20, dark and light.
 
 reviewr never edits your files, never sends on its own, and never posts to your PR.
+
+## Review a folder of repos
+
+*New in diff-reviewer; upstream reviews one repo per pane.*
+
+Agents often work across a workspace like this one, where some folders are repos and some are not:
+
+```
+workspace/
+  docs/              no git
+  services/api/      git
+  services/web/      git
+  infra/notes/       no git
+```
+
+Open the pane on `workspace/` and you get one file tree with every folder's changes in it,
+grouped by folder, with no switching:
+
+```
+docs/
+  specs/favorites.md        new
+  roadmap.md                modified
+services/api/
+  app/routes.py             modified
+  tests/test_favorites.py   new
+infra/notes/
+  scratch.txt               deleted
+```
+
+- **A repo** shows what is not committed yet, compared with its own `HEAD`. New files show too.
+  Once it commits, the committed changes leave the list.
+- **A folder without git** is compared with a snapshot: its files as they were when the snapshot
+  was taken. New, edited, and deleted files all show.
+- **The snapshot is taken the first time** you open the pane on the folder, and kept after that.
+  Closing and reopening the pane does not retake it.
+- **Take it before the agent starts** if you haven't opened the pane yet: run
+  **diff-reviewer: snapshot folders** from herdr's plugin actions. A file that existed before
+  the snapshot counts as already there, so it never shows.
+- **Mark reviewed** with `M`, then `M` again: the folders without git take a new snapshot, so the
+  next round shows only what changed since. Your comments stay. The same action from herdr does
+  this too. A repo is marked reviewed by committing.
+- **Nothing is written into your folders.** The snapshot lives in the plugin's state dir.
+
+Discovery looks four levels deep, skips hidden folders, `node_modules`, `target`, `dist`, `build`,
+`__pycache__` and `venv`, and stops at 200 folders. A folder with more than 20,000 files outside its
+repos gets no snapshot. The home folder and `/` are never opened this way.
+
+Try it with the demo workspace in `scripts/playground.sh`:
+
+```bash
+scripts/playground.sh setup    # builds ../diff-reviewer-playground
+scripts/playground.sh round1   # the agent's first round, after the snapshot
+scripts/playground.sh round2   # the second round, after you mark reviewed
+scripts/playground.sh reset    # removes it and its snapshot
+```
 
 ## Requirements
 
@@ -76,18 +131,21 @@ herdr-diff-reviewer ~/some/repo
 
 The footer shows the next step, and the worktree you're on at its right. `?` lists every key.
 
-To toggle reviewr with a key, add this to `~/.config/herdr/config.toml`:
+To toggle the pane with `prefix+f` (`ctrl+b` then `f`; free in herdr's default keys), add this to
+`~/.config/herdr/config.toml`. herdr reads keybindings only from your config, so a plugin cannot set one
+itself:
 
 ```toml
 [[keys.command]]
-key = "cmd+r"   # many macOS terminals swallow alt+
+key = "prefix+f"
 type = "plugin_action"
 command = "tingggggg.diff-reviewer.toggle"
+description = "diff-reviewer: toggle review pane"
 ```
 
-On Windows, `cmd` is the Windows key, and Windows takes `cmd+r` first. Use another key, such as
-`prefix+f`. A key for a remote machine goes in that machine's `config.toml`, because custom commands
-belong to the server where the panes run. Choose **reload config** in herdr's menu to apply it.
+Then run `herdr server reload-config`, or choose **reload config** in herdr's menu. A key for a remote
+machine goes in that machine's `config.toml`, because custom commands belong to the server where the
+panes run.
 
 ## Controls
 
@@ -276,6 +334,7 @@ keys help non-Latin layouts: bind the character your layout types on the same ke
 | `scope-uncommitted` / `scope-branch` / `scope-last-turn` / `scope-commits` | `u` / `b` / `t` / `g` |
 | `base-pick` / `commit-pick` | `B` / `G` |
 | `worktree-pick` | `W` |
+| `mark-reviewed` (folder of repos only) | `M` |
 | `tab-changes` / `tab-all-files` / `tab-pr` | `1` / `2` / `3` |
 | `wrap` | `w` |
 | `rendered` | `m` |
@@ -347,6 +406,9 @@ On Windows, point it at the plugin's own `bin` folder.
 - **Comments live only in the pane.** Closing it loses unsent ones. Send delivers all or none.
 - **Comments don't follow moved code.** reviewr marks them stale instead of dropping them.
 - **Files over 2 MB or 50,000 lines** aren't diffed. Neither are binary files.
+- **In a folder of repos**, a commit that changes no file shows after the next change or `r`.
+  The branch and commit scopes compare snapshots, not branches. Last turn follows only an agent
+  whose folder is the one the pane opened on.
 
 ## Building from source
 

@@ -90,6 +90,8 @@ pub struct ScopeBuild {
 
 /// Build the snapshot for `input`: the changeset on a file tab, the checkout alone on `PR`.
 pub fn build(input: &WorldInput) -> Result<WorldSnapshot> {
+    // A folder of repos re-grafts any repo whose HEAD moved before reading.
+    crate::units::sync(&input.repo);
     // Outside a repo, a file tab paints the quiet empty state, not an error every refresh.
     if input.tab.is_file_tab() && !git::is_repo(&input.repo) {
         return Ok(WorldSnapshot::default());
@@ -119,6 +121,7 @@ pub fn build(input: &WorldInput) -> Result<WorldSnapshot> {
 
 /// The active scope's changeset and, on `branch`, its base.
 pub fn build_changed(input: &WorldInput) -> Result<ScopeBuild> {
+    crate::units::sync(&input.repo);
     if !git::is_repo(&input.repo) {
         return Ok(ScopeBuild::default());
     }

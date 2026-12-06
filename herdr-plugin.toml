@@ -43,6 +43,13 @@ title = "diff-reviewer: close pane"
 contexts = ["pane", "workspace"]
 command = ["bin/herdr-diff-reviewer", "--action", "close"]
 
+# A folder of repos: the plain folders' files as they are now become the baseline, pane or not.
+[[actions]]
+id = "snapshot"
+title = "diff-reviewer: snapshot folders (mark reviewed)"
+contexts = ["pane", "workspace"]
+command = ["bin/herdr-diff-reviewer", "--action", "snapshot"]
+
 # Auto-open a reviewr pane when a worktree workspace is born (gated by auto_open; see
 # `src/actions.rs`).
 [[events]]

@@ -636,6 +636,8 @@ pub enum FooterAction {
     MoveMenuRow,
     /// Open the worktree picker.
     WorktreePick,
+    /// In a folder of repos, retake the plain folders' snapshot; armed, its second press does.
+    MarkReviewed,
     /// The worktree picker's bar.
     PickWorktreeRow,
     /// The switch question's answer that switches, naming the comments still pending.
@@ -721,6 +723,8 @@ pub struct App {
     keep_above: Option<usize>,
     /// The file crossing a hunk step armed at the file's last hunk.
     armed_cross: Option<ArmedCross>,
+    /// A first `mark-reviewed` press, which the next one confirms.
+    mark_armed: bool,
     /// Whether this compose opened from the comments list, to return there.
     resume_list: bool,
     /// Directories toggled away from the tab's default, by path.
@@ -963,6 +967,7 @@ impl App {
             diff_reveal: None,
             keep_above: None,
             armed_cross: None,
+            mark_armed: false,
             resume_list: false,
             toggled_dirs: HashSet::new(),
             stash: TabStash::default(),
@@ -3319,6 +3324,42 @@ impl App {
         self.armed_cross = None;
     }
 
+    /// In a folder of repos, the first press asks and the second makes the plain folders' files as
+    /// they are now the baseline. Comments stay (AGENTS.md, Comments survive).
+    pub fn mark_reviewed(&mut self) {
+        if !crate::units::active() {
+            self.status = "only a folder of repos has a snapshot to mark".to_string();
+            return;
+        }
+        if !self.mark_armed {
+            self.mark_armed = true;
+            let pending = self.unsent();
+            let kept =
+                if pending > 0 { format!(", {pending} comments stay") } else { String::new() };
+            self.status = format!("press again to mark the folders without git reviewed{kept}");
+            return;
+        }
+        self.mark_armed = false;
+        match crate::units::snapshot(&self.repo) {
+            Ok(note) => {
+                self.status = note;
+                self.request_world_refresh(false);
+            }
+            Err(e) => self.status = format!("mark reviewed failed: {e}"),
+        }
+    }
+
+    /// Whether a first `mark-reviewed` press waits for its confirmation.
+    #[must_use]
+    pub fn mark_armed(&self) -> bool {
+        self.mark_armed
+    }
+
+    /// Drop an armed `mark-reviewed`: any other input does.
+    pub fn disarm_mark(&mut self) {
+        self.mark_armed = false;
+    }
+
     /// Toggle the footer's `?` list, from `Normal` mode only.
     pub fn toggle_keys(&mut self) {
         self.keys_expanded = !self.keys_expanded;
@@ -5034,7 +5075,12 @@ impl App {
         if !out.iter().any(|&(a, _)| a == A::CommitPick) {
             out.push((A::CommitPick, Go));
         }
-        out.push((A::WorktreePick, Go));
+        // A folder of repos shows every folder already, so its key marks them reviewed instead.
+        if crate::units::active() {
+            out.push((A::MarkReviewed, Go));
+        } else {
+            out.push((A::WorktreePick, Go));
+        }
         out.push((A::Search, Go));
         // In-file find shows wherever the read pane has content to search.
         if self.find_available() {
@@ -5231,6 +5277,10 @@ impl App {
 
     /// This clone's worktrees as picker rows, listed from the common dir, which outlives any one.
     fn worktree_rows(&self) -> Result<Vec<WorktreeChoice>, git::GitFail> {
+        // A folder of repos shows them all in one tree: there is nothing to switch to.
+        if crate::units::active() {
+            return Ok(Vec::new());
+        }
         // Outside a repo there is nothing to list.
         let Some(common) = git::common_dir(&self.repo) else { return Ok(Vec::new()) };
         let here = git::canonical(&self.repo);
@@ -5264,6 +5314,9 @@ impl App {
             }
         };
         if rows.is_empty() {
+            if crate::units::active() {
+                self.status = "every folder is already in the file tree".into();
+            }
             return;
         }
         rows.sort_by(|a, b| {

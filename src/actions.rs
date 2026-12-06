@@ -38,6 +38,8 @@ enum Action {
     Open,
     Close,
     AutoOpen,
+    /// Take or retake a folder of repos' snapshot, with no pane needed.
+    Snapshot,
 }
 
 impl Action {
@@ -47,6 +49,7 @@ impl Action {
             "open" => Some(Self::Open),
             "close" => Some(Self::Close),
             "auto-open" => Some(Self::AutoOpen),
+            "snapshot" => Some(Self::Snapshot),
             _ => None,
         }
     }
@@ -69,7 +72,9 @@ fn refused(why: impl Into<String>) -> Stop {
 pub fn run(name: &str) -> i32 {
     crate::log::init();
     let Some(action) = Action::parse(name) else {
-        eprintln!("diff-reviewer: unknown action '{name}' (toggle | open | close | auto-open)");
+        eprintln!(
+            "diff-reviewer: unknown action '{name}' (toggle | open | close | auto-open | snapshot)"
+        );
         return 1;
     };
     match act(action) {
@@ -129,6 +134,9 @@ fn act(action: Action) -> Result<Option<String>, Stop> {
 
     let target = Target::read(event)?;
     let ws = target.ws.as_str();
+    if action == Action::Snapshot {
+        return snapshot(&target).map(Some);
+    }
     // The event gives way at once: a holder is the user's own action in the new workspace.
     let bound = if action == Action::AutoOpen { Duration::ZERO } else { LOCK_BOUND };
     // Held through the close or open, so a concurrent action sees this one's effect.
@@ -157,6 +165,51 @@ fn act(action: Action) -> Result<Option<String>, Stop> {
         (Action::Close, Mine::None(_)) => Ok(Some(format!("nothing open in {ws}"))),
         (_, Mine::None(cwd)) => open(action, &config, &target, &panes, cwd).map(Some),
     }
+}
+
+/// Snapshot the folder of repos the focused pane sits in, else the first other pane's or the
+/// workspace's; the shadow's own lock serializes it with a pane.
+fn snapshot(target: &Target) -> Result<String, Stop> {
+    let ws = target.ws.as_str();
+    let panes =
+        PaneList::of(ws).map_err(|_| refused(format!("herdr pane list failed for {ws}")))?;
+    let mut rejected = Vec::new();
+    for dir in candidates(target, &panes) {
+        match crate::units::snapshot_root(Path::new(dir)) {
+            Ok(_) => return crate::units::snapshot(Path::new(dir)).map_err(refused),
+            Err(why) => rejected.push(why),
+        }
+    }
+    if rejected.is_empty() {
+        return Err(refused(format!("no folder to snapshot in {ws}")));
+    }
+    Err(refused(rejected.join("; ")))
+}
+
+/// The folders an action may act on, each once: the focused pane's live cwd, the launch cwd,
+/// the agent panes', the other panes', the workspace's.
+fn candidates<'a>(target: &'a Target, panes: &'a PaneList) -> Vec<&'a str> {
+    let live = target
+        .focused
+        .as_deref()
+        .and_then(|focused| panes.pane(focused))
+        .and_then(|entry| entry.foreground_cwd.as_deref());
+    let mut by_agent: Vec<_> = panes.panes.iter().collect();
+    by_agent.sort_by_key(|entry| entry.agent.is_none());
+    let others = by_agent.into_iter().filter_map(|entry| entry.foreground_cwd.as_deref());
+    // herdr often reports one folder several ways, so each counts once.
+    let mut candidates: Vec<&str> = Vec::new();
+    for dir in live
+        .into_iter()
+        .chain(target.cwd.as_deref())
+        .chain(others)
+        .chain(target.workspace_cwd.as_deref())
+    {
+        if !candidates.contains(&dir) {
+            candidates.push(dir);
+        }
+    }
+    candidates
 }
 
 /// The reviewr an explicit action acts on.
@@ -191,7 +244,11 @@ fn mine<'p>(
     // A reviewr tab belongs to the worktree it reviews; an unreadable dir matches none.
     let Ok(cwd) = review_dir(target, panes) else { return Mine::None(None) };
     let worktree = |dir: &str| crate::git::toplevel(Path::new(dir));
-    let Some(root) = worktree(cwd) else { return Mine::None(None) };
+    // A multi-repo review sits in one of the folders under the root it opened on.
+    let (root, under) = match worktree(cwd) {
+        Some(root) => (root, false),
+        None => (crate::git::canonical(Path::new(cwd)), true),
+    };
     existing
         .iter()
         .copied()
@@ -199,7 +256,12 @@ fn mine<'p>(
             let entry = panes.pane(pane)?;
             let dir = entry.foreground_cwd.as_deref().or(entry.cwd.as_deref())?;
             let tab = entry.tab_id.clone()?;
-            (worktree(dir).as_ref() == Some(&root)).then_some(Mine::Elsewhere { pane, tab })
+            let mine = if under {
+                crate::git::canonical(Path::new(dir)).starts_with(&root)
+            } else {
+                worktree(dir).as_ref() == Some(&root)
+            };
+            mine.then_some(Mine::Elsewhere { pane, tab })
         })
         .unwrap_or_else(|| Mine::None(Some(cwd.to_owned())))
 }
@@ -449,27 +511,7 @@ fn open(
 
 /// The folder an open reviews: the first candidate in a worktree, never a plugin's checkout.
 fn review_dir<'a>(target: &'a Target, panes: &'a PaneList) -> Result<&'a str, Stop> {
-    // The focused pane's live cwd, its launch cwd, the agent panes', the other panes', the workspace's.
-    let live = target
-        .focused
-        .as_deref()
-        .and_then(|focused| panes.pane(focused))
-        .and_then(|entry| entry.foreground_cwd.as_deref());
-    let mut by_agent: Vec<_> = panes.panes.iter().collect();
-    by_agent.sort_by_key(|entry| entry.agent.is_none());
-    let others = by_agent.into_iter().filter_map(|entry| entry.foreground_cwd.as_deref());
-    // herdr often reports one folder several ways, so each counts once.
-    let mut candidates: Vec<&str> = Vec::new();
-    for dir in live
-        .into_iter()
-        .chain(target.cwd.as_deref())
-        .chain(others)
-        .chain(target.workspace_cwd.as_deref())
-    {
-        if !candidates.contains(&dir) {
-            candidates.push(dir);
-        }
-    }
+    let candidates = candidates(target, panes);
     // A failed listing skips no checkout: the open still lands, as it did before the filter.
     let managed: Vec<PathBuf> = herdr::managed_plugin_dirs()
         .unwrap_or_default()
@@ -480,7 +522,13 @@ fn review_dir<'a>(target: &'a Target, panes: &'a PaneList) -> Result<&'a str, St
         let dir = crate::git::canonical(Path::new(dir));
         managed.iter().any(|plugin| dir.starts_with(plugin))
     };
-    let Some(&cwd) = candidates.iter().find(|dir| !in_plugin(dir) && has_worktree(dir)) else {
+    // A repo or a folder of repos first; a lone plain folder only when no candidate is either.
+    let first = |reviewable: &dyn Fn(&str) -> bool| {
+        candidates.iter().find(|dir| !in_plugin(dir) && reviewable(dir)).copied()
+    };
+    let found = first(&|dir| has_worktree(dir) || crate::units::holds_repos(Path::new(dir)))
+        .or_else(|| first(&|dir| crate::units::reviewable(Path::new(dir))));
+    let Some(cwd) = found else {
         // Name every rejected candidate.
         if candidates.is_empty() {
             return Err(refused("no repo to review: no cwd"));
@@ -488,7 +536,8 @@ fn review_dir<'a>(target: &'a Target, panes: &'a PaneList) -> Result<&'a str, St
         let rejected: Vec<String> = candidates
             .iter()
             .map(|dir| {
-                let why = if in_plugin(dir) { "a plugin's checkout" } else { "not a git repo" };
+                let why =
+                    if in_plugin(dir) { "a plugin's checkout" } else { "no git repo or folder" };
                 format!("'{dir}' ({why})")
             })
             .collect();

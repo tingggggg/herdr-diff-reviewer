@@ -25,6 +25,8 @@ pub enum Action {
     BasePick,
     CommitPick,
     WorktreePick,
+    /// In a folder of repos, retake the plain folders' snapshot.
+    MarkReviewed,
     TabChanges,
     TabAllFiles,
     TabPr,
@@ -158,7 +160,7 @@ impl Key {
 }
 
 /// Every action with its config name and default keys, the one table the keymap derives from.
-const ACTIONS: [(Action, &str, &[Key]); 48] = [
+const ACTIONS: [(Action, &str, &[Key]); 49] = [
     (Action::Down, "down", &[Key::plain('j'), Key::named(KeyCode::Down)]),
     (Action::Up, "up", &[Key::plain('k'), Key::named(KeyCode::Up)]),
     (Action::NextHunk, "next-hunk", &[Key::plain(']')]),
@@ -179,6 +181,7 @@ const ACTIONS: [(Action, &str, &[Key]); 48] = [
     (Action::BasePick, "base-pick", &[Key::plain('B')]),
     (Action::CommitPick, "commit-pick", &[Key::plain('G')]),
     (Action::WorktreePick, "worktree-pick", &[Key::plain('W')]),
+    (Action::MarkReviewed, "mark-reviewed", &[Key::plain('M')]),
     (Action::TabChanges, "tab-changes", &[Key::plain('1')]),
     (Action::TabAllFiles, "tab-all-files", &[Key::plain('2')]),
     (Action::TabPr, "tab-pr", &[Key::plain('3')]),
