@@ -1,13 +1,6 @@
 #!/usr/bin/env bash
 # A demo workspace for diff-reviewer's folder review: docs without git beside several repos.
-#
-#   scripts/playground.sh setup   [dir]   build the workspace (default ../diff-reviewer-playground)
-#   scripts/playground.sh round1  [dir]   the agent's first round: a "favorites" feature everywhere
-#   scripts/playground.sh round2  [dir]   the agent's second round, after your review
-#   scripts/playground.sh reset   [dir]   delete the workspace and its snapshots
-#
-# Demo: setup, take the snapshot (open the pane, or run the snapshot action), round1, review,
-# mark reviewed with M M, round2: only the new round shows in the folders without git.
+# Run it with no command for the usage.
 set -euo pipefail
 
 cmd=${1:-}
@@ -240,13 +233,25 @@ reset() {
   echo "removed: $dir ($removed snapshots)"
 }
 
+usage() {
+  cat <<'EOF'
+scripts/playground.sh setup   [dir]   build the workspace (default ../diff-reviewer-playground)
+scripts/playground.sh round1  [dir]   the agent's first round: a "favorites" feature everywhere
+scripts/playground.sh round2  [dir]   the agent's second round, after your review
+scripts/playground.sh reset   [dir]   delete the workspace and its snapshots
+
+Demo: setup, take the snapshot (open the pane, or run the snapshot action), round1, review,
+mark reviewed with M M, round2: only the new round shows in the folders without git.
+EOF
+}
+
 case "$cmd" in
   setup) setup ;;
   round1 | change) round1 ;;
   round2) round2 ;;
   reset) reset ;;
   *)
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    usage
     exit 2
     ;;
 esac

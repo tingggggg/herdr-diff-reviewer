@@ -1,13 +1,5 @@
-//! Multi-repo review: a folder that is no git repo, reviewed as one tree of every folder under it.
-//!
-//! A *git unit* is a folder with its own `.git`. A *plain unit* is the topmost folder without one
-//! that holds files directly. The root is read through one shadow repository in the plugin's
-//! state dir, `git --git-dir=<shadow> --work-tree=<root>`. Its `HEAD` is the baseline every diff
-//! reads against: the plain files as a snapshot taken when the root was first opened, and each git
-//! unit's own `HEAD` tree grafted at its path (its objects borrowed through `alternates`). So one
-//! file list shows every folder's changes, a new file in a plain folder and an uncommitted edit in
-//! a repo alike. When a unit's `HEAD` moves, its graft follows ([`sync`]). Nothing is written into
-//! the reviewed folders (AGENTS.md, No writes).
+//! Multi-repo review: a folder that is no git repo, read as one tree through a shadow repo whose
+//! `HEAD` holds the plain folders' snapshot and each repo's `HEAD` tree; the folders stay unwritten.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
@@ -206,9 +198,8 @@ pub fn shadow_for(path: &Path) -> Option<Shadow> {
     None
 }
 
-/// Start a multi-repo session when `repo` is no git repo but holds units: from then on `repo` reads
-/// through the root's shadow, and the returned note says what opened. A git repo, or a folder with
-/// no units, is left as it is and gets no note.
+/// Start a multi-repo session when `repo` is no git repo but holds units, and say what opened.
+/// From then on `repo` reads through the root's shadow; a git repo or an empty folder is left alone.
 pub fn start(repo: &Path) -> Option<String> {
     if crate::git::toplevel(repo).is_some() || !reviewable(repo) {
         return None;
@@ -259,12 +250,8 @@ pub fn sync(repo: &Path) {
     }
 }
 
-/// Take the snapshot of the folder of repos at or above `dir`, or retake it ("mark reviewed"):
-/// the plain folders' files as they are now become the baseline. A repo's baseline stays its own
-/// `HEAD`, which only a commit moves. Returns the note to show.
-///
-/// # Errors
-/// When `dir` is in no folder of repos, or git fails on the shadow.
+/// Take or retake ("mark reviewed") the snapshot of the folder of repos at or above `dir`: the
+/// plain folders' files become the baseline, a repo's stays its `HEAD`. Errs outside one, or on git.
 pub fn snapshot(dir: &Path) -> Result<String, String> {
     let (root, units) = snapshot_units(dir)?;
     let git_dir = shadow_dir(&root);
@@ -287,11 +274,8 @@ pub fn snapshot(dir: &Path) -> Result<String, String> {
     Ok(format!("{what}: {plain} folders without git in {}", root.display()))
 }
 
-/// The root a snapshot of `dir` acts on: the session's root, else the nearest folder at or above
-/// `dir` that already has a shadow, else `dir` itself when it is a folder of repos.
-///
-/// # Errors
-/// Why `dir` has no root to snapshot.
+/// The root a snapshot of `dir` acts on: the session's root, else the nearest folder with a shadow,
+/// else `dir` itself when it is a folder of repos. Errs with why there is none.
 pub fn snapshot_root(dir: &Path) -> Result<PathBuf, String> {
     snapshot_units(dir).map(|(root, _)| root)
 }
