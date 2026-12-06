@@ -14,10 +14,10 @@ function Get-LogWindow([string] $Path, [scriptblock] $During) {
 }
 
 $checkout = Split-Path -Parent $PSScriptRoot
-$plugin = 'persiyanov.reviewr'
+$plugin = 'tingggggg.diff-reviewer'
 
 New-Item -ItemType Directory -Force -Path (Join-Path $checkout 'bin') | Out-Null
-Copy-Item -LiteralPath $Reviewr -Destination (Join-Path $checkout 'bin\herdr-reviewr.exe') -Force
+Copy-Item -LiteralPath $Reviewr -Destination (Join-Path $checkout 'bin\herdr-diff-reviewer.exe') -Force
 
 # A repo with one untracked file: reviewr's file list shows its name, which only a painted
 # reviewr frame can put on the screen.

@@ -8,8 +8,8 @@ You need Rust (the exact toolchain is pinned by `rust-toolchain.toml` and instal
 first build) and [`just`](https://github.com/casey/just).
 
 ```bash
-git clone https://github.com/persiyanov/herdr-reviewr
-cd herdr-reviewr
+git clone https://github.com/tingggggg/herdr-diff-reviewer
+cd herdr-diff-reviewer
 just test          # the test suite
 just run           # run reviewr against this repo
 cargo run -- ~/some/repo   # or against any repo
@@ -43,7 +43,7 @@ reading the release page.
 frame. It's a tool to reach for when a change might feel slower, not a requirement for every PR:
 
 ```bash
-python3 scripts/bench_tui.py --binary target/release/herdr-reviewr --fixture
+python3 scripts/bench_tui.py --binary target/release/herdr-diff-reviewer --fixture
 ```
 
 The one committed baseline is `scripts/bench-results/baseline.json`. Replace it when a change

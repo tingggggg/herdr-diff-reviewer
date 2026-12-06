@@ -1,6 +1,6 @@
 {
  "meta": {
-  "binary": "target/release/herdr-reviewr",
+  "binary": "target/release/herdr-diff-reviewer",
   "binary_mtime": 1787154556,
   "source_rev": "a422454",
   "cols": 160,

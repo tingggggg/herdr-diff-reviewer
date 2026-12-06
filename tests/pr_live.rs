@@ -1,8 +1,8 @@
 //! A manual probe against a real worktree and `gh`, never part of the suite:
 //! `REVIEWR_LIVE_REPO=<worktree> cargo test --test pr_live -- --ignored --nocapture`.
 
-use herdr_reviewr::config::PluginConfig;
-use herdr_reviewr::forge::{fetch, fetch_input};
+use herdr_diff_reviewer::config::PluginConfig;
+use herdr_diff_reviewer::forge::{fetch, fetch_input};
 
 #[test]
 #[ignore = "live network; run with REVIEWR_LIVE_REPO set"]

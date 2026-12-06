@@ -6,14 +6,14 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use common::Repo;
-use herdr_reviewr::git::{
+use herdr_diff_reviewer::git::{
     DiffSides, ResolvedBase, abbreviate_oid, all_files, changed_between, changed_from,
     checked_out_branch, default_branch_name, delete_base_pick, diff_sides, head_and_branch,
     list_branches, merge_base as merge_base_oid, read_base_pick, read_baseline_ref, resolve_base,
     resolve_commit, snapshot_worktree, write_base_pick, write_baseline_ref,
 };
-use herdr_reviewr::model::{ChangeKind, ChangedFile, Scope};
-use herdr_reviewr::world::{WorldInput, build_changed};
+use herdr_diff_reviewer::model::{ChangeKind, ChangedFile, Scope};
+use herdr_diff_reviewer::world::{WorldInput, build_changed};
 
 fn by_path(files: &[ChangedFile]) -> HashMap<&str, &ChangedFile> {
     files.iter().map(|f| (f.path.as_str(), f)).collect()
@@ -41,7 +41,7 @@ fn changed_against_tree(repo: &Path, tree: &str) -> anyhow::Result<Vec<ChangedFi
 fn world_input(repo: &Path, scope: Scope, base: Option<&str>, turn: Option<&str>) -> WorldInput {
     WorldInput {
         repo: repo.to_path_buf(),
-        tab: herdr_reviewr::app::Tab::Changes,
+        tab: herdr_diff_reviewer::app::Tab::Changes,
         scope,
         base: base.map(str::to_string),
         base_epoch: 0,
@@ -739,7 +739,7 @@ fn a_missing_head_tilde_pick_is_skipped_and_reactivates() {
     write_base_pick(r.path(), "HEAD~1").unwrap();
 
     let status = resolve_base(r.path(), None).unwrap().status;
-    assert_eq!(status.winner.as_ref().map(herdr_reviewr::git::ResolvedBase::name), Some("main"));
+    assert_eq!(status.winner.as_ref().map(herdr_diff_reviewer::git::ResolvedBase::name), Some("main"));
     assert_eq!(status.skipped.as_deref(), Some("HEAD~1"));
 
     r.write("base.rs", "2\n");
@@ -828,7 +828,7 @@ fn a_plain_ref_origin_head_names_the_matching_tip() {
     assert_eq!(default_branch_name(r.path()).unwrap().as_deref(), Some("trunk"));
 }
 
-fn names(rows: &[herdr_reviewr::git::BranchRow]) -> Vec<&str> {
+fn names(rows: &[herdr_diff_reviewer::git::BranchRow]) -> Vec<&str> {
     rows.iter().map(|r| r.name.as_str()).collect()
 }
 
@@ -1052,7 +1052,7 @@ fn a_dead_processs_index_copy_is_swept() {
     // A copy still being made has no lock yet, and is young.
     let making = copy();
     std::fs::write(making.path().join("index"), "seeding").unwrap();
-    herdr_reviewr::git::sweep_dead_copies(r.path());
+    herdr_diff_reviewer::git::sweep_dead_copies(r.path());
     assert!(!dead.exists(), "{} survived", dead.display());
     assert!(live.path().exists(), "a live copy was swept");
     assert!(making.path().exists(), "a copy being made was swept");
@@ -1074,7 +1074,7 @@ fn index_copies_live_in_the_git_dir_and_a_seeded_snapshot_is_the_worktree() {
         .unwrap();
     r.write("a.txt", "two\n");
     r.write("c.txt", "new\n");
-    let snapshot = herdr_reviewr::git::snapshot_worktree(r.path()).unwrap();
+    let snapshot = herdr_diff_reviewer::git::snapshot_worktree(r.path()).unwrap();
 
     let home = r.path().join(".git/reviewr");
     let copies = std::fs::read_dir(&home).unwrap().flatten();
@@ -1086,7 +1086,7 @@ fn index_copies_live_in_the_git_dir_and_a_seeded_snapshot_is_the_worktree() {
     r.git_env(&["add", "-A"], &env);
     assert_eq!(snapshot, r.git_env(&["write-tree"], &env).trim());
     // Quitting takes the session copies with it.
-    herdr_reviewr::git::end_sessions();
+    herdr_diff_reviewer::git::end_sessions();
     let left = std::fs::read_dir(&home).unwrap().flatten();
     let left: Vec<_> = left.map(|e| e.file_name()).collect();
     assert!(left.is_empty(), "{left:?}");
@@ -1156,7 +1156,7 @@ fn a_split_index_gets_no_new_shared_index_from_reviewr() {
     r.write("a.txt", "one\n");
     r.write("b.txt", "two\n");
     changed_from(r.path(), "HEAD").unwrap();
-    herdr_reviewr::git::snapshot_worktree(r.path()).unwrap();
+    herdr_diff_reviewer::git::snapshot_worktree(r.path()).unwrap();
     changed_from(r.path(), "HEAD").unwrap();
     assert_eq!(shared(), before, "reviewr wrote a shared index into .git");
 }
@@ -1183,7 +1183,7 @@ fn a_turn_snapshot_holds_through_a_merge_conflict() {
         if listed_first {
             changed_from(r.path(), "HEAD").unwrap();
         }
-        let snapshot = herdr_reviewr::git::snapshot_worktree(r.path());
+        let snapshot = herdr_diff_reviewer::git::snapshot_worktree(r.path());
         let snapshot = snapshot.expect("an agent mid-merge stops turn tracking");
         // The tree holds the worktree's conflict-marked file, as git's own `add -A` records it.
         let scratch = tempfile::tempdir().unwrap();
@@ -1617,7 +1617,7 @@ fn all_files_lists_an_ignored_dir_under_an_untracked_dir() {
 
 #[test]
 fn list_ignored_dir_returns_immediate_children_only() {
-    use herdr_reviewr::git::list_ignored_dir;
+    use herdr_diff_reviewer::git::list_ignored_dir;
     let r = Repo::init();
     r.write(".gitignore", "target/\n");
     r.write("target/build.o", "x\n");
@@ -1652,7 +1652,7 @@ fn run_repo() -> (Repo, Vec<String>) {
 
 #[test]
 fn a_run_of_three_diffs_its_oldest_parent_against_its_newest() {
-    use herdr_reviewr::git::{changed_between, parent_or_empty};
+    use herdr_diff_reviewer::git::{changed_between, parent_or_empty};
     let (r, shas) = run_repo();
     // A dirty worktree and an untracked file stay out: both sides come from commits.
     r.write("root.rs", "dirty\n");
@@ -1676,7 +1676,7 @@ fn a_run_of_three_diffs_its_oldest_parent_against_its_newest() {
 
 #[test]
 fn a_root_commit_diffs_against_the_empty_tree() {
-    use herdr_reviewr::git::{EMPTY_TREE, changed_between, parent_or_empty, run_length};
+    use herdr_diff_reviewer::git::{EMPTY_TREE, changed_between, parent_or_empty, run_length};
     let (r, shas) = run_repo();
     let old = parent_or_empty(r.path(), &shas[0]).unwrap();
     assert_eq!(old, EMPTY_TREE);
@@ -1692,7 +1692,7 @@ fn a_root_commit_diffs_against_the_empty_tree() {
 
 #[test]
 fn a_merge_commit_contributes_its_tree_change() {
-    use herdr_reviewr::git::{CommitRef, changed_between, parent_or_empty};
+    use herdr_diff_reviewer::git::{CommitRef, changed_between, parent_or_empty};
     let (r, shas) = run_repo();
     r.git(&["checkout", "-q", "-b", "side", &shas[1]]);
     r.write("side.rs", "s\n");
@@ -1710,7 +1710,7 @@ fn a_merge_commit_contributes_its_tree_change() {
     r.git(&["tag", "v1"]);
     r.git(&["branch", "other", &shas[3]]);
     r.git(&["update-ref", "refs/remotes/origin/main", &shas[2]]);
-    let rows = herdr_reviewr::git::list_commits(r.path(), None).unwrap();
+    let rows = herdr_diff_reviewer::git::list_commits(r.path(), None).unwrap();
     assert!(rows[0].merge && !rows[1].merge);
     assert_eq!(rows[0].author, "Test");
     assert_eq!(rows[0].refs, [CommitRef::Tag("v1".into())], "HEAD and its branch are dropped");
@@ -1723,7 +1723,7 @@ fn a_merge_commit_contributes_its_tree_change() {
 
 #[test]
 fn a_shallow_cut_is_gone_not_a_root() {
-    use herdr_reviewr::git::{EMPTY_TREE, commit_exists, parent_or_empty};
+    use herdr_diff_reviewer::git::{EMPTY_TREE, commit_exists, parent_or_empty};
     let (r, shas) = run_repo();
     let shallow = tempfile::tempdir().unwrap();
     // `file:///C:/…` on Windows, `file:///…` elsewhere.
@@ -1747,7 +1747,7 @@ fn a_shallow_cut_is_gone_not_a_root() {
 
 #[test]
 fn a_rewritten_commit_still_diffs_and_a_pruned_one_is_missing() {
-    use herdr_reviewr::git::{
+    use herdr_diff_reviewer::git::{
         changed_between, commit_exists, is_reachable, list_commits, parent_or_empty,
     };
     let (r, shas) = run_repo();
@@ -1778,7 +1778,7 @@ fn a_rewritten_commit_still_diffs_and_a_pruned_one_is_missing() {
 
 #[test]
 fn the_universe_is_the_branch_over_its_base_or_the_last_fifty() {
-    use herdr_reviewr::git::list_commits;
+    use herdr_diff_reviewer::git::list_commits;
     let (r, shas) = run_repo();
     r.set_origin_default("main", &shas[1]);
     r.git(&["checkout", "-q", "-b", "feature"]);
@@ -1799,7 +1799,7 @@ fn the_universe_is_the_branch_over_its_base_or_the_last_fifty() {
 
 #[test]
 fn the_commit_scope_writes_nothing() {
-    use herdr_reviewr::git::{changed_between, list_commits, parent_or_empty, run_length};
+    use herdr_diff_reviewer::git::{changed_between, list_commits, parent_or_empty, run_length};
     let (r, shas) = run_repo();
     r.write("root.rs", "dirty\n");
     let before = (

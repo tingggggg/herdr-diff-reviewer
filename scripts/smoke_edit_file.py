@@ -5,7 +5,7 @@ Unit tests stop at the argv. Everything after it is terminal state: leaving the 
 screen, releasing raw mode, and rebuilding both on return. Only a real PTY shows that, so this
 drives the real binary with a scripted editor and checks the bytes on the wire.
 
-    python3 scripts/smoke_edit_file.py --binary target/release/herdr-reviewr
+    python3 scripts/smoke_edit_file.py --binary target/release/herdr-diff-reviewer
 
 Exits 0 when every check passes, 1 with the failing check named otherwise.
 """
@@ -169,7 +169,7 @@ class Session:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--binary", default="target/release/herdr-reviewr")
+    ap.add_argument("--binary", default="target/release/herdr-diff-reviewer")
     args = ap.parse_args()
     binary = os.path.abspath(args.binary)
     if not os.path.exists(binary):

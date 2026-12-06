@@ -1,6 +1,6 @@
 # Releasing
 
-How to cut a herdr-reviewr release. A `v*` tag push is the trigger: `.github/workflows/release.yml`
+How to cut a herdr-diff-reviewer release. A `v*` tag push is the trigger: `.github/workflows/release.yml`
 creates the GitHub Release and uploads a prebuilt binary per target, and `herdr/install.sh`
 (`herdr/install.ps1` on Windows) downloads the matching asset on `herdr plugin install`.
 
@@ -26,7 +26,7 @@ Pick the new version with semver: a behavior change or new feature is a minor bu
 1. **Bump both versions** to the new `X.Y.Z` — `Cargo.toml` and `herdr-plugin.toml`.
 2. **Finalize the changelog** — rename `## [Unreleased]` to `## [X.Y.Z] — <date>` and add a fresh
    empty `## [Unreleased]` above it. The format is [Keep a Changelog](https://keepachangelog.com).
-3. **Refresh the lock** — `cargo build` so `Cargo.lock`'s `herdr-reviewr` entry updates to `X.Y.Z`.
+3. **Refresh the lock** — `cargo build` so `Cargo.lock`'s `herdr-diff-reviewer` entry updates to `X.Y.Z`.
 4. **Verify green** — `just ci` (fmt-check, clippy, test, release build), then every workflow
    on the release commit, `audit` (cargo-deny) included: `gh run list --commit <sha>`.
 5. **Commit** the bump + changelog on a branch, review, and land it on `main`.
@@ -34,7 +34,7 @@ Pick the new version with semver: a behavior change or new feature is a minor bu
 
    ```bash
    git checkout main && git pull
-   git tag -a vX.Y.Z -m "herdr-reviewr vX.Y.Z"
+   git tag -a vX.Y.Z -m "herdr-diff-reviewer vX.Y.Z"
    git push origin main
    git push origin vX.Y.Z        # triggers release.yml
    ```
@@ -53,11 +53,11 @@ Pick the new version with semver: a behavior change or new feature is a minor bu
 - creates the Release **as a draft** with the tag's `CHANGELOG.md` section as its body
   (`taiki-e/create-gh-release-action`). A tag with no matching changelog section fails the
   release — finalize the changelog before tagging;
-- builds `herdr-reviewr` for `aarch64-apple-darwin`, `x86_64-apple-darwin`,
+- builds `herdr-diff-reviewer` for `aarch64-apple-darwin`, `x86_64-apple-darwin`,
   `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, and `x86_64-pc-windows-msvc`;
-- uploads each as `herdr-reviewr-<target>.tar.gz` with a `herdr-reviewr-<target>.sha256` sidecar.
-  Windows is `herdr-reviewr-x86_64-pc-windows-msvc.zip` with
-  `herdr-reviewr-x86_64-pc-windows-msvc.sha256`. ARM64 Windows installs the x64 build;
+- uploads each as `herdr-diff-reviewer-<target>.tar.gz` with a `herdr-diff-reviewer-<target>.sha256` sidecar.
+  Windows is `herdr-diff-reviewer-x86_64-pc-windows-msvc.zip` with
+  `herdr-diff-reviewer-x86_64-pc-windows-msvc.sha256`. ARM64 Windows installs the x64 build;
 - publishes the draft only after every target's assets attached. The repo's releases are
   immutable — assets cannot be added after publish — so publish is the last step, and a
   failed target leaves an editable draft instead of a sealed, assetless release.
@@ -75,19 +75,19 @@ Switch your own machine from the dev link to the published release. This is also
 end-to-end test: it exercises the exact `herdr plugin install` path a user hits.
 
 1. **Swap the link for the release.** Your config survives — `config.toml` lives in
-   `~/.config/herdr/plugins/config/persiyanov.reviewr/`, keyed by plugin id, untouched by a reinstall.
+   `~/.config/herdr/plugins/config/tingggggg.diff-reviewer/`, keyed by plugin id, untouched by a reinstall.
 
    ```bash
-   herdr plugin unlink persiyanov.reviewr
-   herdr plugin install persiyanov/herdr-reviewr --yes   # install.sh downloads the vX.Y.Z binary
-   herdr plugin list --plugin persiyanov.reviewr          # confirm: github source + version X.Y.Z
+   herdr plugin unlink tingggggg.diff-reviewer
+   herdr plugin install tingggggg/herdr-diff-reviewer --yes   # install.sh downloads the vX.Y.Z binary
+   herdr plugin list --plugin tingggggg.diff-reviewer          # confirm: github source + version X.Y.Z
    ```
 
 2. **Relaunch the reviewr pane** so it runs the new binary instead of the old process.
    A running pane keeps its old binary image until it closes. Closing is safe to script:
 
    ```bash
-   herdr plugin action invoke close --plugin persiyanov.reviewr   # closes the focused workspace's reviewr panes
+   herdr plugin action invoke close --plugin tingggggg.diff-reviewer   # closes the focused workspace's reviewr panes
    ```
 
    **Reopen with your own toggle keybinding, never a scripted `open`.** The `open` and `toggle`

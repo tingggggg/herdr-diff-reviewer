@@ -5,5 +5,5 @@ worktree, your branches, or GitHub — if you find a way to make it do any of th
 security bug.
 
 Report privately through
-[GitHub security advisories](https://github.com/persiyanov/herdr-reviewr/security/advisories/new)
+[GitHub security advisories](https://github.com/tingggggg/herdr-diff-reviewer/security/advisories/new)
 rather than a public issue. You will get a response within a few days.

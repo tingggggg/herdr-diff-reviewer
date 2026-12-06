@@ -10,9 +10,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use common::Repo;
-use herdr_reviewr::herdr_socket::{Connection, HerdrEvent, Session};
-use herdr_reviewr::turn::{LastTurn, TurnNews, TurnReport, Wrote};
-use herdr_reviewr::wake::{Waker, channel};
+use herdr_diff_reviewer::herdr_socket::{Connection, HerdrEvent, Session};
+use herdr_diff_reviewer::turn::{LastTurn, TurnNews, TurnReport, Wrote};
+use herdr_diff_reviewer::wake::{Waker, channel};
 use serde_json::{Value, json};
 
 type Subscriber = Box<dyn Write + Send>;
@@ -405,7 +405,7 @@ fn agent_repo() -> (Repo, PathBuf) {
     let r = Repo::init();
     r.write("a.rs", "one\n");
     r.commit_all("init");
-    let root = herdr_reviewr::git::toplevel(r.path()).unwrap();
+    let root = herdr_diff_reviewer::git::toplevel(r.path()).unwrap();
     (r, root)
 }
 
@@ -480,7 +480,7 @@ fn a_turn_promotes_on_its_first_fed_change() {
             }
         })
         .expect("promoted");
-    let persisted = herdr_reviewr::git::read_baseline_ref(&root);
+    let persisted = herdr_diff_reviewer::git::read_baseline_ref(&root);
     assert_eq!(persisted.as_deref(), promoted.last.tree(), "and persisted");
 }
 
@@ -492,7 +492,7 @@ fn the_watcher_feeds_turn_tracking_without_the_frame_loop() {
     let (c, rx) = connect_for(&fake, &root);
     // No frame loop runs here: the watcher's writes go to the connection's thread alone.
     let (tx, _batches) = channel(&Waker::detached());
-    let _watch = herdr_reviewr::watch::Watch::start(&root, None, tx, Some(c.feed()));
+    let _watch = herdr_diff_reviewer::watch::Watch::start(&root, None, tx, Some(c.feed()));
     std::thread::sleep(Duration::from_millis(500));
     fake.push(&[status("w1:p2", "working")]);
     // Well clear of the start snapshot's race window, so the first write can only promote.
@@ -718,7 +718,7 @@ fn the_old_subscription_counts_until_the_new_one_is_live() {
 fn linked_repo() -> (Repo, PathBuf, common::LinkedWorktree, PathBuf) {
     let (r, root) = agent_repo();
     let wt = r.add_worktree("linked");
-    let linked = herdr_reviewr::git::toplevel(wt.path()).unwrap();
+    let linked = herdr_diff_reviewer::git::toplevel(wt.path()).unwrap();
     (r, root, wt, linked)
 }
 

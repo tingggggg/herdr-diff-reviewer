@@ -1,4 +1,4 @@
-//! herdr-reviewr: the terminal lifecycle and the frame loop around a terminal-free [`app`].
+//! herdr-diff-reviewer: the terminal lifecycle and the frame loop around a terminal-free [`app`].
 
 pub mod actions;
 pub mod app;

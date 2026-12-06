@@ -1,4 +1,4 @@
-# herdr's Windows `[[build]]` step, install.sh's twin: put the release's herdr-reviewr.exe in bin\.
+# herdr's Windows `[[build]]` step, install.sh's twin: put the release's herdr-diff-reviewer.exe in bin\.
 # ASCII and PowerShell 5.1 only: 5.1 reads a BOM-less script in the ANSI code page.
 
 $ErrorActionPreference = 'Stop'
@@ -10,10 +10,10 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol =
     [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-$Name = 'herdr-reviewr'
+$Name = 'herdr-diff-reviewer'
 # Every line this step prints starts with the plugin's name, as the action lines do.
 $Say = 'reviewr'
-$Repo = 'persiyanov/herdr-reviewr'
+$Repo = 'tingggggg/herdr-diff-reviewer'
 
 # The root from this script's place: herdr runs the build without the runtime env.
 $Root = Split-Path -Parent $PSScriptRoot
@@ -51,7 +51,7 @@ $Tag = "v$($Matches[1])"
 # 32-bit PowerShell on 64-bit Windows reports the OS's architecture in PROCESSOR_ARCHITEW6432.
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne 'AMD64' -and $arch -ne 'ARM64') {
-    Fail "no prebuilt binary for Windows-$arch, build with 'cargo build --release' and copy herdr-reviewr.exe into bin\"
+    Fail "no prebuilt binary for Windows-$arch, build with 'cargo build --release' and copy herdr-diff-reviewer.exe into bin\"
 }
 $Target = 'x86_64-pc-windows-msvc'
 
@@ -76,7 +76,7 @@ try {
     }
 
     # Extract outside bin\, then move the binary in under a sibling name and rename it into
-    # place, so an interrupted install never leaves a half-written herdr-reviewr.exe.
+    # place, so an interrupted install never leaves a half-written herdr-diff-reviewer.exe.
     $unpacked = Join-Path $Tmp 'unpacked'
     Expand-Archive -LiteralPath (Join-Path $Tmp $Archive) -DestinationPath $unpacked
     $exe = Join-Path $unpacked "$Name.exe"

@@ -3,15 +3,15 @@
 mod common;
 
 use common::{Repo, UnifiedRow as _, app_on, app_on_rendered, app_on_split, enter_tab};
-use herdr_reviewr::app::{App, BaseChoice, BasePicker, BaseProbe, Focus, Mode, Tab};
-use herdr_reviewr::config::NavigatorPosition;
-use herdr_reviewr::diff::{Bar, MarkerKind};
-use herdr_reviewr::herdr::AgentChoice;
-use herdr_reviewr::keymap::Keymap;
-use herdr_reviewr::model::Scope;
-use herdr_reviewr::roles::{Fill, Ink};
-use herdr_reviewr::ui::{self, HeaderHit};
-use herdr_reviewr::{handle_key, handle_mouse};
+use herdr_diff_reviewer::app::{App, BaseChoice, BasePicker, BaseProbe, Focus, Mode, Tab};
+use herdr_diff_reviewer::config::NavigatorPosition;
+use herdr_diff_reviewer::diff::{Bar, MarkerKind};
+use herdr_diff_reviewer::herdr::AgentChoice;
+use herdr_diff_reviewer::keymap::Keymap;
+use herdr_diff_reviewer::model::Scope;
+use herdr_diff_reviewer::roles::{Fill, Ink};
+use herdr_diff_reviewer::ui::{self, HeaderHit};
+use herdr_diff_reviewer::{handle_key, handle_mouse};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -125,7 +125,7 @@ fn the_caret_block_sits_on_the_character_at_the_caret() {
 /// are mid-tones, where the background color fell to 3.1:1.
 #[test]
 fn the_character_under_the_caret_reads_in_every_theme() {
-    for theme in herdr_reviewr::theme::NAMES {
+    for theme in herdr_diff_reviewer::theme::NAMES {
         let mut app = edited_app();
         app.set_cli_theme(Some(theme.to_string()));
         composing(&mut app);
@@ -136,7 +136,7 @@ fn the_character_under_the_caret_reads_in_every_theme() {
         let caret = buf.content.iter().find(|c| c.bg == app.palette().fill(Fill::Caret));
         let caret = caret.unwrap_or_else(|| panic!("{theme}: the caret paints"));
         assert_eq!(caret.symbol(), "q", "{theme}");
-        let ratio = herdr_reviewr::roles::contrast(caret.fg, caret.bg);
+        let ratio = herdr_diff_reviewer::roles::contrast(caret.fg, caret.bg);
         assert!(ratio >= 4.5, "{theme}: the caret's character {ratio:.2} < 4.5");
     }
 }
@@ -302,7 +302,7 @@ fn the_fold_hint_names_the_expand_binding() {
     // A rebound `expand` renames the fold label and the footer hint alike.
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("config.toml"), "[keybindings]\nexpand = [\"x\"]\n").unwrap();
-    app.set_plugin_config(herdr_reviewr::config::plugin_config_in(dir.path()).unwrap());
+    app.set_plugin_config(herdr_diff_reviewer::config::plugin_config_in(dir.path()).unwrap());
     let out = render(&app);
     assert!(out.contains("x expand"), "the rebound key names the hint:\n{out}");
     assert!(!out.contains("→ expand"), "the freed arrow leaves the hint");
@@ -925,8 +925,8 @@ fn the_expansion_caps_so_the_body_keeps_its_rows() {
 
 #[test]
 fn the_pr_footer_keeps_the_open_action_when_the_state_line_is_long() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{Check, CheckStatus, Merge, PrSnapshot, PrView, Sync};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, Merge, PrSnapshot, PrView, Sync};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -958,8 +958,8 @@ fn the_pr_footer_keeps_the_open_action_when_the_state_line_is_long() {
 
 #[test]
 fn the_pr_footer_names_a_capped_list_in_the_pane() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{Check, CheckStatus, PrSnapshot, PrView};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -991,8 +991,8 @@ fn the_pr_footer_names_a_capped_list_in_the_pane() {
 
 #[test]
 fn pr_header_names_the_resolved_branch_and_marks_a_fork() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1033,8 +1033,8 @@ fn pr_header_names_the_resolved_branch_and_marks_a_fork() {
 
 #[test]
 fn pr_empty_states_are_calm() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::PrView;
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::PrView;
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1081,7 +1081,7 @@ fn the_footer_shows_an_editor_failure_from_either_pane() {
     let footer = footer_line(&render(&app));
     assert!(footer.contains("editor failed"), "on the read pane:\n{footer}");
 
-    app.focus = herdr_reviewr::app::Focus::Files;
+    app.focus = herdr_diff_reviewer::app::Focus::Files;
     let footer = footer_line(&render(&app));
     assert!(footer.contains("editor failed"), "and on the navigator:\n{footer}");
 
@@ -1346,7 +1346,7 @@ fn pr_focus_border_tracks_tab_between_navigator_and_read_pane() {
 
 #[test]
 fn a_zero_height_pr_navigator_does_not_consume_selection_reveal() {
-    use herdr_reviewr::forge::{Comment, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Comment, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1367,7 +1367,7 @@ fn a_zero_height_pr_navigator_does_not_consume_selection_reveal() {
 
 #[test]
 fn a_loading_pr_navigator_does_not_consume_selection_reveal() {
-    use herdr_reviewr::forge::{Check, CheckStatus, Comment, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, Comment, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1449,7 +1449,7 @@ fn last_turn_without_an_agent_says_the_worktree_is_empty() {
     r.commit_all("init");
     let mut app = App::new(r.path_buf(), Scope::LastTurn, None);
     app.reload().unwrap();
-    app.sync_turn(herdr_reviewr::turn::TurnReport {
+    app.sync_turn(herdr_diff_reviewer::turn::TurnReport {
         agents_present: Some(false),
         ..Default::default()
     });
@@ -1465,7 +1465,7 @@ fn last_turn_with_an_agent_and_no_turn_yet_waits_for_the_first() {
     r.commit_all("init");
     let mut app = App::new(r.path_buf(), Scope::LastTurn, None);
     app.reload().unwrap();
-    app.sync_turn(herdr_reviewr::turn::TurnReport {
+    app.sync_turn(herdr_diff_reviewer::turn::TurnReport {
         agents_present: Some(true),
         ..Default::default()
     });
@@ -1487,7 +1487,7 @@ fn last_turn_before_the_first_sample_waits_rather_than_asserting_emptiness() {
 
 #[test]
 fn all_files_tab_bar_footer_and_count_read_for_the_tab() {
-    use herdr_reviewr::app::Tab;
+    use herdr_diff_reviewer::app::Tab;
     let r = Repo::init();
     r.write("a.rs", "one\n");
     r.commit_all("init");
@@ -1517,7 +1517,7 @@ fn all_files_tab_bar_footer_and_count_read_for_the_tab() {
 
 #[test]
 fn all_files_empty_pane_reads_select_a_file() {
-    use herdr_reviewr::app::Tab;
+    use herdr_diff_reviewer::app::Tab;
     let r = Repo::init();
     r.write("src/a.rs", "x\n");
     r.write("src/b.rs", "y\n"); // two children so src/ is a real collapsed dir, not a folded file
@@ -1536,7 +1536,7 @@ fn renders_a_light_theme_without_panic() {
     app.set_cli_theme(Some("catppuccin-latte".to_string()));
     // A derived light palette renders, and its accent reaches the buffer.
     let buf = render_buffer(&app);
-    let latte = herdr_reviewr::theme::resolve(Some("catppuccin-latte")).palette;
+    let latte = herdr_diff_reviewer::theme::resolve(Some("catppuccin-latte")).palette;
     let latte_blue = latte.mark(Ink::Accent, Fill::Base);
     let painted = (0..40)
         .flat_map(|y| (0..140).map(move |x| (x, y)))
@@ -1549,7 +1549,7 @@ fn rebound_app(keybindings: &str) -> App {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("config.toml"), format!("[keybindings]\n{keybindings}"))
         .unwrap();
-    let config = herdr_reviewr::config::plugin_config_in(dir.path()).unwrap();
+    let config = herdr_diff_reviewer::config::plugin_config_in(dir.path()).unwrap();
     let mut app = edited_app();
     app.set_plugin_config(config);
     app.focus = Focus::Diff;
@@ -1568,7 +1568,7 @@ fn hints_show_the_first_bound_key() {
 }
 
 /// The header columns `hit_header` maps to `tab`, scanned.
-fn tab_hit_cols(app: &App, keymap: &herdr_reviewr::keymap::Keymap, tab: Tab) -> Vec<u16> {
+fn tab_hit_cols(app: &App, keymap: &herdr_diff_reviewer::keymap::Keymap, tab: Tab) -> Vec<u16> {
     let area = Rect::new(0, 0, 140, 40);
     (0..140)
         .filter(|&c| ui::hit_header(area, app, keymap, c, 0) == Some(HeaderHit::Tab(tab)))
@@ -1577,7 +1577,7 @@ fn tab_hit_cols(app: &App, keymap: &herdr_reviewr::keymap::Keymap, tab: Tab) -> 
 
 #[test]
 fn header_hits_use_the_frame_keymap_not_the_live_one() {
-    use herdr_reviewr::keymap::default_keymap;
+    use herdr_diff_reviewer::keymap::default_keymap;
     // The live keymap has a wide tab-changes hint, shifting every span right by one column.
     let app = rebound_app("tab-changes = [\"ㅊ\"]\n");
     for tab in [Tab::Changes, Tab::AllFiles, Tab::Pr] {
@@ -1671,15 +1671,15 @@ fn a_deleted_markdown_file_offers_no_rendered_toggle_in_the_footer() {
 
 #[test]
 fn pr_bodies_render_as_markdown_and_the_description_row_pins_first() {
-    use herdr_reviewr::forge::{Comment, CommentKind, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Comment, CommentKind, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
     let mut app = app_on(&r);
     app.set_tab(Tab::Pr).unwrap();
-    let place = herdr_reviewr::forge::FindingPlace::from_anchor(
+    let place = herdr_diff_reviewer::forge::FindingPlace::from_anchor(
         "x.rs:1",
-        Some(herdr_reviewr::model::Side::New),
+        Some(herdr_diff_reviewer::model::Side::New),
     );
     let finding = Comment {
         kind: CommentKind::Finding,
@@ -1724,7 +1724,7 @@ fn pr_bodies_render_as_markdown_and_the_description_row_pins_first() {
 
 #[test]
 fn a_finding_range_paints_as_diff_rows() {
-    use herdr_reviewr::forge::{Comment, CommentKind, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Comment, CommentKind, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1748,9 +1748,9 @@ fn a_finding_range_paints_as_diff_rows() {
         "x".repeat(80),
     );
     let finding = |anchor: &str, body: &str| {
-        let place = herdr_reviewr::forge::FindingPlace::from_anchor(
+        let place = herdr_diff_reviewer::forge::FindingPlace::from_anchor(
             anchor,
-            Some(herdr_reviewr::model::Side::New),
+            Some(herdr_diff_reviewer::model::Side::New),
         );
         Comment {
             kind: CommentKind::Finding,
@@ -1803,7 +1803,7 @@ fn a_finding_range_paints_as_diff_rows() {
 
 #[test]
 fn pr_nav_clicks_map_the_description_and_comment_rows() {
-    use herdr_reviewr::forge::{Check, CheckStatus, Comment, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, Comment, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1833,7 +1833,7 @@ fn pr_nav_clicks_map_the_description_and_comment_rows() {
 
 #[test]
 fn pr_navigator_scroll_is_independent_and_preserved() {
-    use herdr_reviewr::forge::{Check, CheckStatus, Comment, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, Comment, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1878,7 +1878,7 @@ fn pr_navigator_scroll_is_independent_and_preserved() {
             area,
             &[],
             &keymap,
-            &herdr_reviewr::export::Clipboard,
+            &herdr_diff_reviewer::export::Clipboard,
         )
         .unwrap();
     }
@@ -1897,7 +1897,7 @@ fn pr_navigator_scroll_is_independent_and_preserved() {
             area,
             &[],
             &keymap,
-            &herdr_reviewr::export::Clipboard,
+            &herdr_diff_reviewer::export::Clipboard,
         )
         .unwrap();
     }
@@ -1933,7 +1933,7 @@ fn pr_navigator_scroll_is_independent_and_preserved() {
             area,
             &[],
             &keymap,
-            &herdr_reviewr::export::Clipboard,
+            &herdr_diff_reviewer::export::Clipboard,
         )
         .unwrap();
     }
@@ -1961,7 +1961,7 @@ fn pr_navigator_scroll_is_independent_and_preserved() {
 
 #[test]
 fn the_refresh_glyph_lives_in_the_tab_strip_not_the_content() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -1996,7 +1996,7 @@ fn the_refresh_glyph_lives_in_the_tab_strip_not_the_content() {
 
 #[test]
 fn a_retry_notice_stays_visible_above_a_scrolled_pr_body() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2022,8 +2022,8 @@ fn a_retry_notice_stays_visible_above_a_scrolled_pr_body() {
 
 #[test]
 fn a_gitlab_repository_renders_merge_request_nouns_and_remedies() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
-    use herdr_reviewr::git::Forge;
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::git::Forge;
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2053,7 +2053,7 @@ fn a_gitlab_repository_renders_merge_request_nouns_and_remedies() {
 
 #[test]
 fn an_unsupported_host_points_at_the_per_forge_host_keys() {
-    use herdr_reviewr::forge::PrView;
+    use herdr_diff_reviewer::forge::PrView;
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2069,8 +2069,8 @@ fn an_unsupported_host_points_at_the_per_forge_host_keys() {
 
 #[test]
 fn an_azure_devops_repository_renders_pr_nouns_and_remedies() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
-    use herdr_reviewr::git::Forge;
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::git::Forge;
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2103,7 +2103,7 @@ fn an_azure_devops_repository_renders_pr_nouns_and_remedies() {
 
 #[test]
 fn a_short_narrow_pr_pane_keeps_the_retry_action_and_one_body_row() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2112,7 +2112,7 @@ fn a_short_narrow_pr_pane_keeps_the_retry_action_and_one_body_row() {
     app.pr =
         PrView::Pr(Box::new(PrSnapshot { body: "steady body".into(), ..common::pr_snapshot() }));
     app.apply_pr(PrView::NotAuthed(
-        herdr_reviewr::git::Forge::GitHub,
+        herdr_diff_reviewer::git::Forge::GitHub,
         "github.example.com".to_string(),
     ));
 
@@ -2124,7 +2124,7 @@ fn a_short_narrow_pr_pane_keeps_the_retry_action_and_one_body_row() {
 
 #[test]
 fn markdown_links_paint_click_regions_and_the_guard_gates_them() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2194,7 +2194,7 @@ the target body
 
 #[test]
 fn a_body_that_fits_the_pane_shows_no_scrollbar() {
-    use herdr_reviewr::forge::{PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{PrSnapshot, PrView};
     use std::fmt::Write as _;
     let r = Repo::init();
     r.write("x.rs", "y\n");
@@ -2254,7 +2254,7 @@ fn rendered_rows_paint_link_and_details_regions() {
         MouseEventKind::Up(ratatui::crossterm::event::MouseButton::Left),
     ] {
         let m = MouseEvent { kind, column: x, row: y, modifiers: KeyModifiers::NONE };
-        handle_mouse(&mut app, m, area, &heights, &keymap, &herdr_reviewr::export::Clipboard)
+        handle_mouse(&mut app, m, area, &heights, &keymap, &herdr_diff_reviewer::export::Clipboard)
             .unwrap();
     }
     assert!(render(&app).contains("hidden body"), "the click opened the disclosure");
@@ -2315,7 +2315,7 @@ fn an_uppercase_unicode_anchor_still_finds_its_heading() {
 
 #[test]
 fn an_anchor_in_a_comment_body_jumps_past_the_snippet_offset() {
-    use herdr_reviewr::forge::{Comment, CommentKind, PrSnapshot, PrView};
+    use herdr_diff_reviewer::forge::{Comment, CommentKind, PrSnapshot, PrView};
     use std::fmt::Write as _;
     let mut body = String::from("jump [go](#target)\n\n");
     for i in 0..60 {
@@ -2333,9 +2333,9 @@ fn an_anchor_in_a_comment_body_jumps_past_the_snippet_offset() {
             author: "codex".into(),
             author_is_bot: true,
             anchor: "x.rs:1".into(),
-            place: Some(herdr_reviewr::forge::FindingPlace::from_anchor(
+            place: Some(herdr_diff_reviewer::forge::FindingPlace::from_anchor(
                 "x.rs:1",
-                Some(herdr_reviewr::model::Side::New),
+                Some(herdr_diff_reviewer::model::Side::New),
             )),
             body,
             snippet: Some("-    old\n+    new".into()),
@@ -2356,8 +2356,8 @@ fn an_anchor_in_a_comment_body_jumps_past_the_snippet_offset() {
 
 #[test]
 fn a_finding_paints_its_replies_in_the_read_pane() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{Comment, CommentKind, PrSnapshot, PrView, Reply};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{Comment, CommentKind, PrSnapshot, PrView, Reply};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2369,9 +2369,9 @@ fn a_finding_paints_its_replies_in_the_read_pane() {
             author: "codex".into(),
             author_is_bot: true,
             anchor: "x.rs:1".into(),
-            place: Some(herdr_reviewr::forge::FindingPlace::from_anchor(
+            place: Some(herdr_diff_reviewer::forge::FindingPlace::from_anchor(
                 "x.rs:1",
-                Some(herdr_reviewr::model::Side::New),
+                Some(herdr_diff_reviewer::model::Side::New),
             )),
             body: "the finding".into(),
             replies: vec![Reply {
@@ -2396,8 +2396,8 @@ fn a_finding_paints_its_replies_in_the_read_pane() {
 
 #[test]
 fn details_expand_on_the_pr_tab_and_reset_on_row_change() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{Comment, PrSnapshot, PrView};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{Comment, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -2483,11 +2483,11 @@ fn the_find_band_and_match_highlight_paint() {
 mod search_screen_render {
     use super::{Fill, common, dump, render, render_size};
     use common::{Repo, app_on, enter_tab};
-    use herdr_reviewr::app::{App, Mode, Tab};
-    use herdr_reviewr::keymap::default_keymap;
-    use herdr_reviewr::land_search_completion;
-    use herdr_reviewr::search::{CodeHit, FileHit, SearchCompletion, SearchOutcome, SearchResults};
-    use herdr_reviewr::{handle_key, handle_mouse, ui};
+    use herdr_diff_reviewer::app::{App, Mode, Tab};
+    use herdr_diff_reviewer::keymap::default_keymap;
+    use herdr_diff_reviewer::land_search_completion;
+    use herdr_diff_reviewer::search::{CodeHit, FileHit, SearchCompletion, SearchOutcome, SearchResults};
+    use herdr_diff_reviewer::{handle_key, handle_mouse, ui};
     use ratatui::crossterm::event::{
         KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
     };
@@ -2655,7 +2655,7 @@ mod search_screen_render {
                 AREA,
                 &[],
                 default_keymap(),
-                &herdr_reviewr::export::Clipboard,
+                &herdr_diff_reviewer::export::Clipboard,
             )
             .unwrap();
         };
@@ -2688,12 +2688,12 @@ mod search_screen_render {
             AREA,
             &[],
             default_keymap(),
-            &herdr_reviewr::export::Clipboard,
+            &herdr_diff_reviewer::export::Clipboard,
         )
         .unwrap();
         assert_eq!(
             app.search.as_ref().unwrap().search_mode,
-            herdr_reviewr::app::SearchMode::Code,
+            herdr_diff_reviewer::app::SearchMode::Code,
             "a chip click flips the mode"
         );
     }
@@ -2953,11 +2953,11 @@ mod search_screen_render {
 mod search_row_emphasis {
     use super::{Fill, common, dump, render_size};
     use common::{Repo, app_on, enter_tab};
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::handle_key;
-    use herdr_reviewr::keymap::default_keymap;
-    use herdr_reviewr::land_search_completion;
-    use herdr_reviewr::search::{CodeHit, SearchCompletion, SearchOutcome, SearchResults};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::handle_key;
+    use herdr_diff_reviewer::keymap::default_keymap;
+    use herdr_diff_reviewer::land_search_completion;
+    use herdr_diff_reviewer::search::{CodeHit, SearchCompletion, SearchOutcome, SearchResults};
     use ratatui::crossterm::event::{KeyCode, KeyEvent};
     use ratatui::layout::Rect;
 
@@ -3294,7 +3294,7 @@ fn a_click_on_a_picker_row_moves_the_highlight_and_misses_stay_inert() {
         area,
         &[],
         &Keymap::default(),
-        &herdr_reviewr::export::Clipboard,
+        &herdr_diff_reviewer::export::Clipboard,
     )
     .unwrap();
     assert_eq!(app.picker_cursor, 2, "a click moves the highlight to the clicked row");
@@ -3334,7 +3334,7 @@ fn the_branch_header_names_the_base_and_its_click_opens_the_picker() {
         modifiers: KeyModifiers::NONE,
     };
     let keymap = app.keymap().clone();
-    handle_mouse(&mut app, click, AREA, &[], &keymap, &herdr_reviewr::export::Clipboard).unwrap();
+    handle_mouse(&mut app, click, AREA, &[], &keymap, &herdr_diff_reviewer::export::Clipboard).unwrap();
     let frame = render(&app);
     assert!(frame.contains("base · 3 branches"), "the click opens the picker popup");
     assert!(frame.contains("dev"), "the sibling branch is a row");
@@ -3358,7 +3358,7 @@ fn the_picker_title_counts_matches_while_filtering() {
     app.close_base_picker();
 
     // A non-branch pick is listed but never counted.
-    herdr_reviewr::git::write_base_pick(r.path(), "HEAD~1").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), "HEAD~1").unwrap();
     app.set_scope(Scope::Branch).unwrap();
     app.open_base_picker();
     let frame = render(&app);
@@ -3482,15 +3482,15 @@ fn the_footer_names_the_worktree_at_its_right_edge() {
     let _wide = r.add_worktree("機能/ブランチ名");
     let mut app = app_on(&r);
     let (folder, _) = app.worktree_name();
-    app.store.add(herdr_reviewr::model::Comment {
+    app.store.add(herdr_diff_reviewer::model::Comment {
         file: "hello.rs".into(),
-        side: herdr_reviewr::model::Side::New,
+        side: herdr_diff_reviewer::model::Side::New,
         start: 1,
         end: 1,
         lines: "+alpha".into(),
         text: "unsent".into(),
         diff_anchored: true,
-        rev: herdr_reviewr::model::Rev::Worktree,
+        rev: herdr_diff_reviewer::model::Rev::Worktree,
     });
     app.open_worktree_picker();
     for code in [KeyCode::Down, KeyCode::Enter] {
@@ -3505,7 +3505,7 @@ fn the_footer_names_the_worktree_at_its_right_edge() {
     handle_key(&mut app, KeyEvent::from(KeyCode::Esc), AREA, &Keymap::default()).unwrap();
     handle_key(&mut app, KeyEvent::from(KeyCode::Esc), AREA, &Keymap::default()).unwrap();
     app.set_tab(Tab::Pr).unwrap();
-    app.pr = herdr_reviewr::forge::PrView::Pr(Box::new(common::pr_snapshot()));
+    app.pr = herdr_diff_reviewer::forge::PrView::Pr(Box::new(common::pr_snapshot()));
     app.open_worktree_picker();
     for code in [KeyCode::Down, KeyCode::Enter] {
         handle_key(&mut app, KeyEvent::from(code), AREA, &Keymap::default()).unwrap();
@@ -3620,11 +3620,11 @@ fn a_named_rev_paints_the_spelling_and_abbrev() {
     r.write("hello.rs", "alpha\nBETA\n");
     r.commit_all("edit");
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
-    herdr_reviewr::git::write_base_pick(r.path(), "HEAD~1").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), "HEAD~1").unwrap();
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
     let line0 = render(&app).lines().next().unwrap().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     assert!(
         line0.contains(&format!("vs HEAD~1 ({short})")),
         "a named rev paints the spelling and the abbreviated SHA: {line0}"
@@ -3641,10 +3641,10 @@ fn a_sha_pick_paints_once() {
     r.write("hello.rs", "alpha\nBETA\n");
     r.commit_all("edit");
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
-    herdr_reviewr::git::write_base_pick(r.path(), &parent).unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), &parent).unwrap();
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     let line0 = render(&app).lines().next().unwrap().to_string();
     assert!(line0.contains(&format!("vs {short}")), "a SHA spelling paints once: {line0}");
     assert!(
@@ -3652,7 +3652,7 @@ fn a_sha_pick_paints_once() {
         "a SHA spelling does not repeat as a marker: {line0}"
     );
 
-    herdr_reviewr::git::write_base_pick(r.path(), &short).unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), &short).unwrap();
     app.reload().unwrap();
     let line0 = render(&app).lines().next().unwrap().to_string();
     assert!(
@@ -3678,7 +3678,7 @@ fn a_flag_named_rev_paints_the_same_form() {
     let mut app = App::new(r.path_buf(), Scope::Branch, Some("HEAD~1".to_string()));
     app.reload().unwrap();
     let line0 = render(&app).lines().next().unwrap().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     assert!(
         line0.contains(&format!("vs HEAD~1 ({short})")),
         "the --base flag uses the same paint: {line0}"
@@ -3689,7 +3689,7 @@ fn a_flag_named_rev_paints_the_same_form() {
 fn a_probe_row_is_the_typed_spelling() {
     let (r, mut app) = based_app();
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     app.open_base_picker();
     for ch in "HEAD~1".chars() {
         app.input_push(ch);
@@ -3715,7 +3715,7 @@ fn a_probe_row_right_aligns_the_sha_like_the_open_list() {
     r.write("hello.rs", "alpha\nBETA\n");
     r.commit_all("edit");
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
     app.open_base_picker();
@@ -3749,7 +3749,7 @@ fn a_probe_row_right_aligns_the_sha_like_the_open_list() {
 fn a_short_sha_prefix_probe_completes_to_the_abbrev() {
     let (r, mut app) = based_app();
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     let prefix = short[..4].to_string();
     app.open_base_picker();
     for ch in prefix.chars() {
@@ -3769,7 +3769,7 @@ fn a_short_sha_prefix_probe_completes_to_the_abbrev() {
 fn a_seven_char_sha_probe_is_not_marked() {
     let (r, mut app) = based_app();
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     app.open_base_picker();
     for ch in short.chars() {
         app.input_push(ch);
@@ -3789,7 +3789,7 @@ fn a_skipped_named_rev_uses_the_stored_spelling() {
     r.write("hello.rs", "alpha\n");
     r.commit_all("init");
     r.set_origin_default("main", "main");
-    herdr_reviewr::git::write_base_pick(r.path(), "HEAD~1").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), "HEAD~1").unwrap();
     r.git(&["checkout", "-q", "-b", "feature"]);
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
@@ -3806,7 +3806,7 @@ fn a_skipped_pick_warns_beside_the_resolved_base() {
     r.write("hello.rs", "alpha\n");
     r.commit_all("init");
     r.set_origin_default("main", "main");
-    herdr_reviewr::git::write_base_pick(r.path(), "gone").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), "gone").unwrap();
     r.git(&["checkout", "-q", "-b", "feature"]);
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
@@ -3859,7 +3859,7 @@ fn a_dormant_pick_shows_beside_the_empty_state() {
     r.write("hello.rs", "alpha\n");
     r.commit_all("init");
     r.git(&["branch", "-m", "main", "trunk"]); // no `main`/`master`: no default to fall back on
-    herdr_reviewr::git::write_base_pick(r.path(), "gone").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), "gone").unwrap();
     r.git(&["checkout", "-q", "-b", "feature"]);
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
@@ -3882,11 +3882,11 @@ fn a_named_rev_clips_the_spelling_and_keeps_the_sha() {
     let parent = r.git(&["rev-parse", "HEAD~1"]).trim().to_string();
     let long = format!("release-{}", "x".repeat(80));
     r.git(&["tag", &long, &parent]);
-    herdr_reviewr::git::write_base_pick(r.path(), &long).unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), &long).unwrap();
     let mut app = app_on(&r);
     app.set_scope(Scope::Branch).unwrap();
     let line0 = dump(&render_size(&app, 80, 20)).lines().next().unwrap().to_string();
-    let short = herdr_reviewr::git::abbreviate_oid(&parent);
+    let short = herdr_diff_reviewer::git::abbreviate_oid(&parent);
     assert!(line0.contains(&format!("({short})")), "the SHA marker survives the clip: {line0}");
     assert!(line0.contains('…'), "the spelling truncates: {line0}");
     assert!(line0.contains("1 changed"), "the right-aligned stats survive: {line0}");
@@ -3899,7 +3899,7 @@ fn an_overlong_base_name_truncates_with_an_ellipsis() {
     r.commit_all("init");
     let long = format!("feature/{}", "x".repeat(80));
     r.git(&["branch", &long]);
-    herdr_reviewr::git::write_base_pick(r.path(), &long).unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), &long).unwrap();
     r.git(&["checkout", "-q", "-b", "work"]);
     r.write("hello.rs", "alpha\nBETA\n");
     r.commit_all("edit");
@@ -3918,7 +3918,7 @@ fn a_narrow_header_never_maps_a_click_outside_the_painted_base() {
     r.commit_all("init");
     let long = format!("feature/{}", "x".repeat(60));
     r.git(&["branch", &long]);
-    herdr_reviewr::git::write_base_pick(r.path(), &long).unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), &long).unwrap();
     r.git(&["checkout", "-q", "-b", "work"]);
     r.write("hello.rs", "alpha\nBETA\n");
     r.commit_all("edit");
@@ -3965,7 +3965,7 @@ fn an_overlong_skipped_tail_never_evicts_the_base_name() {
     r.commit_all("init");
     r.set_origin_default("main", "main");
     let long = format!("feature/{}", "x".repeat(80));
-    herdr_reviewr::git::write_base_pick(r.path(), &long).unwrap();
+    herdr_diff_reviewer::git::write_base_pick(r.path(), &long).unwrap();
     r.git(&["checkout", "-q", "-b", "work"]);
     r.write("hello.rs", "alpha\nBETA\n");
     r.commit_all("edit");
@@ -4040,7 +4040,7 @@ fn the_plus_button_right_aligns_in_a_wide_number_field() {
 
 #[test]
 fn the_text_selection_highlights_the_dragged_span() {
-    use herdr_reviewr::selection::{Point, Surface, TextDrag};
+    use herdr_diff_reviewer::selection::{Point, Surface, TextDrag};
     let (_repo, mut app) = selection_app();
     let area = Rect::new(0, 0, 140, 40);
     let inner = ui::read_inner_rect(area, &app);
@@ -4049,7 +4049,7 @@ fn the_text_selection_highlights_the_dragged_span() {
     app.diff_cursor = 1;
 
     // `beta` on row 0 through char 1 (`本`) of row 2: a three-row stream selection.
-    app.gesture = herdr_reviewr::selection::Gesture::Text {
+    app.gesture = herdr_diff_reviewer::selection::Gesture::Text {
         drag: TextDrag {
             surface: Surface::Read { side: None },
             anchor: Point { row: 0, chr: 6 },
@@ -4388,7 +4388,7 @@ fn a_row_shows_one_ref_by_what_matters_most() {
     app.close_commit_picker();
 
     // The open PR's head outranks every ref.
-    app.pr = herdr_reviewr::forge::PrView::Pr(Box::new(herdr_reviewr::forge::PrSnapshot {
+    app.pr = herdr_diff_reviewer::forge::PrView::Pr(Box::new(herdr_diff_reviewer::forge::PrSnapshot {
         head_oid: shas[3].clone(),
         ..common::pr_snapshot()
     }));
@@ -4811,13 +4811,13 @@ fn the_quit_question_owns_the_footer_and_the_blocked_screen() {
 
 #[test]
 fn the_pr_tab_names_the_forge_and_words_checks_one_way() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{Check, CheckStatus, PrSnapshot, PrView};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
     let mut app = app_on(&r);
-    app.pr_forge = herdr_reviewr::git::Forge::GitLab;
+    app.pr_forge = herdr_diff_reviewer::git::Forge::GitLab;
     assert!(render(&app).contains("3 MR"), "GitLab's tab says MR");
 
     app.set_tab(Tab::Pr).unwrap();
@@ -4975,8 +4975,8 @@ fn inline_code_wears_its_chip_under_everything_but_the_cursor() {
 /// a draft PR's chip is muted.
 #[test]
 fn running_checks_are_yellow_and_a_draft_is_muted() {
-    use herdr_reviewr::app::Tab;
-    use herdr_reviewr::forge::{Check, CheckStatus, PrSnapshot, PrView};
+    use herdr_diff_reviewer::app::Tab;
+    use herdr_diff_reviewer::forge::{Check, CheckStatus, PrSnapshot, PrView};
     let r = Repo::init();
     r.write("x.rs", "y\n");
     r.commit_all("init");
@@ -5004,7 +5004,7 @@ fn running_checks_are_yellow_and_a_draft_is_muted() {
 /// tokyo-night-day's dim comment, which its cursor fill would otherwise wash out.
 #[test]
 fn syntax_on_the_cursor_row_keeps_its_legibility() {
-    use herdr_reviewr::roles::contrast;
+    use herdr_diff_reviewer::roles::contrast;
     let r = Repo::init();
     r.write("a.rs", "// quiet note\nfn x() {}\n");
     r.commit_all("init");
@@ -5379,15 +5379,15 @@ fn the_split_key_shows_where_it_acts_and_names_its_destination() {
 
 #[test]
 fn a_split_text_selection_paints_only_its_column() {
-    use herdr_reviewr::model::Side;
-    use herdr_reviewr::selection::{Point, Surface, TextDrag};
+    use herdr_diff_reviewer::model::Side;
+    use herdr_diff_reviewer::selection::{Point, Surface, TextDrag};
     let r = split_repo();
     let mut app = app_on_split(&r);
     app.toggle_navigator_hidden();
     app.focus = Focus::Files;
     split_frame(&mut app, 142);
     let row = app.visible.iter().position(|v| v.new_no() == Some(3)).unwrap();
-    app.gesture = herdr_reviewr::selection::Gesture::Text {
+    app.gesture = herdr_diff_reviewer::selection::Gesture::Text {
         drag: TextDrag {
             surface: Surface::Read { side: Some(Side::New) },
             anchor: Point { row, chr: 0 },
@@ -5407,7 +5407,7 @@ fn a_split_text_selection_paints_only_its_column() {
 
 #[test]
 fn a_rendered_line_wider_than_the_pane_never_tints_the_border() {
-    use herdr_reviewr::selection::{Point, Surface, TextDrag};
+    use herdr_diff_reviewer::selection::{Point, Surface, TextDrag};
     let r = Repo::init();
     r.write("doc.md", "# T\n");
     r.commit_all("init");
@@ -5417,7 +5417,7 @@ fn a_rendered_line_wider_than_the_pane_never_tints_the_border() {
     app.focus = Focus::Files;
     render_size(&app, 40, 20);
     let row = app.visible.len() - 1;
-    app.gesture = herdr_reviewr::selection::Gesture::Text {
+    app.gesture = herdr_diff_reviewer::selection::Gesture::Text {
         drag: TextDrag {
             surface: Surface::Read { side: None },
             anchor: Point { row, chr: 0 },

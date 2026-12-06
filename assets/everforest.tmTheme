@@ -6,7 +6,7 @@
 <plist version="1.0">
 <dict>
 	<key>author</key>
-	<string>sainnhe (palette and highlight groups); adapted for herdr-reviewr</string>
+	<string>sainnhe (palette and highlight groups); adapted for herdr-diff-reviewer</string>
 	<key>colorSpaceName</key>
 	<string>sRGB</string>
 	<key>name</key>

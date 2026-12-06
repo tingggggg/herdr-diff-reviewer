@@ -3,12 +3,12 @@
 mod common;
 
 use common::{FakeTarget, Repo, app_on};
-use herdr_reviewr::app::{App, FooterAction, Mode, Tab};
-use herdr_reviewr::config::Config;
-use herdr_reviewr::git::canonical;
-use herdr_reviewr::keymap::default_keymap;
-use herdr_reviewr::model::{Comment, Rev, Scope, Side};
-use herdr_reviewr::{handle_key, handle_mouse, switched_app};
+use herdr_diff_reviewer::app::{App, FooterAction, Mode, Tab};
+use herdr_diff_reviewer::config::Config;
+use herdr_diff_reviewer::git::canonical;
+use herdr_diff_reviewer::keymap::default_keymap;
+use herdr_diff_reviewer::model::{Comment, Rev, Scope, Side};
+use herdr_diff_reviewer::{handle_key, handle_mouse, switched_app};
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
@@ -81,7 +81,7 @@ fn the_picker_lists_the_current_then_home_then_by_branch_and_filters() {
     let mut app = app_on(&repo);
     press(&mut app, KeyCode::Char('W'));
     assert_eq!(app.mode, Mode::WorktreePick);
-    let current = herdr_reviewr::git::checked_out_branch(repo.path()).unwrap().unwrap();
+    let current = herdr_diff_reviewer::git::checked_out_branch(repo.path()).unwrap().unwrap();
     assert_eq!(row_names(&app), [current.as_str(), "alpha", "company-pages", "zeta"]);
     let wp = app.worktree_picker.as_ref().unwrap();
     assert!(wp.rows[0].current && wp.cursor == 0, "the cursor starts on the current worktree");
@@ -340,7 +340,7 @@ fn a_switch_reviews_the_pick_and_keeps_only_the_view() {
 
     let switched = switch_to(&mut old, wt.path());
 
-    let mut fresh = herdr_reviewr::app::App::new(switched.repo.clone(), Scope::Branch, None);
+    let mut fresh = herdr_diff_reviewer::app::App::new(switched.repo.clone(), Scope::Branch, None);
     fresh.reload().unwrap();
     assert_eq!(paths(&switched), paths(&fresh), "the pick, as a pane opened there sees it");
     assert_eq!(paths(&switched), ["page.txt"]);

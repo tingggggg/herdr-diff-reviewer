@@ -1,7 +1,7 @@
 # herdr API notes
 
-The herdr surface herdr-reviewr depends on, confirmed live (last sweep 2026-07-31).
-herdr-reviewr ships as a herdr **plugin** (`../herdr-plugin.toml`), and the binary is a plain
+The herdr surface herdr-diff-reviewer depends on, confirmed live (last sweep 2026-07-31).
+herdr-diff-reviewer ships as a herdr **plugin** (`../herdr-plugin.toml`), and the binary is a plain
 terminal program: any pane that runs it is a reviewr pane.
 
 ## Plugin manifest (`herdr-plugin.toml`)
@@ -20,30 +20,30 @@ command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "h
 [[panes]]                                   # an openable pane entrypoint
 id = "pane"
 placement = "split"                         # overlay (default) | split | tab | zoomed
-command = ["bin/herdr-reviewr"]             # see "Command resolution" below
+command = ["bin/herdr-diff-reviewer"]             # see "Command resolution" below
 
 [[actions]]                                 # invokable command, bindable to a key
 id = "toggle"
 contexts = ["pane", "workspace"]
-command = ["bin/herdr-reviewr", "--action", "toggle"]
+command = ["bin/herdr-diff-reviewer", "--action", "toggle"]
 
 [[events]]                                  # run a command on a herdr event
 on = "worktree.created"
-command = ["bin/herdr-reviewr", "--action", "auto-open"]
+command = ["bin/herdr-diff-reviewer", "--action", "auto-open"]
 
 [[events]]
 on = "worktree.opened"
-command = ["bin/herdr-reviewr", "--action", "auto-open"]
+command = ["bin/herdr-diff-reviewer", "--action", "auto-open"]
 ```
 
 **Command resolution** (read from herdr source, `program_for_cwd` in `src/plugin_command.rs`).
 A relative `command[0]` holding a path separator joins the plugin root. Actions and events
 resolve this way from 0.8.0, and panes from 0.9.0. The manifest asks for 0.9.3, which adds the event socket.
 Before that, a pane command resolved against the pane's cwd (the repo under review). On
-Windows the extension-less `bin/herdr-reviewr` still finds `bin\herdr-reviewr.exe`: Rust's
+Windows the extension-less `bin/herdr-diff-reviewer` still finds `bin\herdr-diff-reviewer.exe`: Rust's
 `Command` appends `.exe` for actions and events, and herdr's pty launcher tries `PATHEXT` for
 panes. Actions and events run with the plugin root as their cwd. Seen working on
-`windows-latest` with herdr 0.9.3: toggle ran `bin/herdr-reviewr --action toggle`, and the
+`windows-latest` with herdr 0.9.3: toggle ran `bin/herdr-diff-reviewer --action toggle`, and the
 pane it opened painted reviewr.
 
 **Build entries** (`run_plugin_build_commands` in `src/cli/plugin.rs`, 0.9.0). Each `[[build]]`
@@ -75,20 +75,20 @@ The direct-run mode rides on four calls plus the plain-pane env, all confirmed l
 
   ```json
   {"result":{"process_info":{"foreground_process_group_id":17124,"foreground_processes":[
-    {"pid":17124,"name":"herdr-reviewr","argv0":"herdr-reviewr",
-     "argv":["/…/bin/herdr-reviewr"],"cwd":"/…/repo"}],
+    {"pid":17124,"name":"herdr-diff-reviewer","argv0":"herdr-diff-reviewer",
+     "argv":["/…/bin/herdr-diff-reviewer"],"cwd":"/…/repo"}],
     "pane_id":"w4:p5","shell_pid":81333}}}
   ```
 
   `name` is the rewritable process title, not the executable (a live claude pane reports
   `name: "2.1.220"`), so identity keys on the `argv0`/`argv[0]` basename. A live reviewr pane
-  reports `argv0: "herdr-reviewr"` bare and `argv[0]` as the full binary path. The plugin
+  reports `argv0: "herdr-diff-reviewer"` bare and `argv[0]` as the full binary path. The plugin
   actions (`src/actions.rs`) read this per pane to find the workspace's reviewr panes.
 
   herdr omits `foreground_processes` when the list is empty (`skip_serializing_if` in herdr
   source), so an answer without the key is zero processes, not a shape failure. On Windows the
   list holds exactly one process: the topmost recognized agent, else the pane's root process,
-  with a path like `C:\…\bin\herdr-reviewr.exe`. herdr caches its Windows process snapshot for
+  with a path like `C:\…\bin\herdr-diff-reviewer.exe`. herdr caches its Windows process snapshot for
   250 ms, so a pane opened inside that window answers with no processes until the cache
   catches up. That is why the open action waits for its new pane to read as reviewr.
 
@@ -104,12 +104,12 @@ The direct-run mode rides on four calls plus the plain-pane env, all confirmed l
   stamps its own pane `reviewr` at startup and clears it on a normal exit — that label is
   display only. The send picker reads other panes' labels to name its rows.
 - **`herdr plugin config-dir <plugin_id>`** prints the plugin's config directory
-  (`~/.config/herdr/plugins/config/persiyanov.reviewr`). The binary falls back to it when
+  (`~/.config/herdr/plugins/config/tingggggg.diff-reviewer`). The binary falls back to it when
   `HERDR_PLUGIN_CONFIG_DIR` is unset, so a hand-launched pane reads the same `config.toml`.
 - **`herdr pane split [--pane <id>|--current] [--direction …] [--ratio …] [--cwd …] [--env K=V]
   [--focus|--no-focus]`, `pane run <id> <command>…`, `pane current`** exist for layout tooling.
   reviewr's own actions still open through `plugin pane open`; a layout plugin can use these
-  directly with `command = "herdr-reviewr"` and the result is the same reviewr pane.
+  directly with `command = "herdr-diff-reviewer"` and the result is the same reviewr pane.
 
 ## Open / close a reviewr pane
 
@@ -208,7 +208,7 @@ On macOS and Linux reviewr prepends the common host bin dirs when it resolves `g
 [[keys.command]]
 key = "cmd+r"
 type = "plugin_action"
-command = "persiyanov.reviewr.toggle"   # <plugin_id>.<action_id> — plugin_id is the manifest `id`, not `name`
+command = "tingggggg.diff-reviewer.toggle"   # <plugin_id>.<action_id> — plugin_id is the manifest `id`, not `name`
 ```
 `cmd+…` chords reach herdr; `alt+…` chords are composed into characters by macOS and don't register.
 

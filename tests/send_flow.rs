@@ -11,10 +11,10 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 
 use common::{Repo, UnifiedRow as _, app_on, fake_herdr, herdr_calls, herdr_error};
-use herdr_reviewr::app::{App, Focus, Mode};
-use herdr_reviewr::keymap::Keymap;
-use herdr_reviewr::ui;
-use herdr_reviewr::{handle_key, handle_mouse};
+use herdr_diff_reviewer::app::{App, Focus, Mode};
+use herdr_diff_reviewer::keymap::Keymap;
+use herdr_diff_reviewer::ui;
+use herdr_diff_reviewer::{handle_key, handle_mouse};
 use ratatui::crossterm::event::{
     KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind,
 };
@@ -316,7 +316,7 @@ fn send_dispatches_one_agent_directly_and_several_through_the_picker() {
         area,
         &[],
         &keymap,
-        &herdr_reviewr::export::Clipboard,
+        &herdr_diff_reviewer::export::Clipboard,
     )
     .unwrap();
     assert_eq!(app.mode, Mode::Normal, "a first click on the armed row sends");
@@ -379,7 +379,7 @@ fn send_dispatches_one_agent_directly_and_several_through_the_picker() {
             press(&mut app, KeyCode::Char(tab), area, &keymap);
         }
         press(&mut app, KeyCode::Char('q'), area, &keymap);
-        let asked = app.question == Some(herdr_reviewr::app::Question::Quit);
+        let asked = app.question == Some(herdr_diff_reviewer::app::Question::Quit);
         assert!(asked && !app.should_quit, "unsent comments make `q` ask: {tab}");
         press(&mut app, KeyCode::Char('s'), area, &keymap);
         assert!(app.question.is_none() && !app.should_quit, "{tab}");
@@ -466,7 +466,7 @@ fn a_long_review_sends_whole_and_one_over_the_cap_refuses() {
         assert_eq!(app.status, "review too large to send, press y to copy");
         assert_eq!(app.store.len(), 1, "an over-cap review keeps every comment");
         assert_eq!(socket.requests().len(), sent, "nothing reached herdr");
-        app.store = herdr_reviewr::model::CommentStore::default();
+        app.store = herdr_diff_reviewer::model::CommentStore::default();
     }
 
     // The cap counts the line breaks as sent: 192 KiB escaped with LF, 320 KiB with CRLF.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Perceived-latency benchmark for herdr-reviewr.
+"""Perceived-latency benchmark for herdr-diff-reviewer.
 
 Drives the real binary through a PTY and measures keypress -> first response
 byte (the UI-thread stall the user feels) and keypress -> output quiescence
@@ -7,8 +7,8 @@ byte (the UI-thread stall the user feels) and keypress -> output quiescence
 is a response to an injected key.
 
 Usage:
-  scripts/bench_tui.py --binary target/release/herdr-reviewr --fixture
-  scripts/bench_tui.py --binary target/release/herdr-reviewr --repo /path/to/repo --label landing
+  scripts/bench_tui.py --binary target/release/herdr-diff-reviewer --fixture
+  scripts/bench_tui.py --binary target/release/herdr-diff-reviewer --repo /path/to/repo --label landing
   scripts/bench_tui.py ... --json out.json      # machine-readable results
   scripts/bench_tui.py ... --iterations 12
 

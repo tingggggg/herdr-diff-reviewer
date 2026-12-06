@@ -45,7 +45,7 @@ function New-PluginRoot([string]$Row) {
     New-Item -ItemType Directory -Force -Path (Join-Path $root 'herdr'), (Join-Path $root 'bin') | Out-Null
     Copy-Item -LiteralPath (Join-Path $checkout 'herdr-plugin.toml') -Destination $root
     Copy-Item -LiteralPath (Join-Path $checkout 'herdr\install.ps1') -Destination (Join-Path $root 'herdr')
-    Set-Content -LiteralPath (Join-Path $root 'bin\herdr-reviewr.exe') -Value 'previous build' -Encoding ascii
+    Set-Content -LiteralPath (Join-Path $root 'bin\herdr-diff-reviewer.exe') -Value 'previous build' -Encoding ascii
     return $root
 }
 
@@ -105,23 +105,23 @@ try {
     if (-not ($run.Lines -match '^reviewr: checksum mismatch')) { Fail-Row 'mismatch' 'no checksum mismatch line' }
     Assert-Prefixed 'mismatch' $run.Lines
     $bin = @(Get-ChildItem -LiteralPath (Join-Path $root 'bin') | ForEach-Object { $_.Name })
-    if (($bin -join ',') -ne 'herdr-reviewr.exe') { Fail-Row 'mismatch' "bin\ holds $($bin -join ', ')" }
-    if ((Get-Content -LiteralPath (Join-Path $root 'bin\herdr-reviewr.exe')) -ne 'previous build') {
-        Fail-Row 'mismatch' 'bin\herdr-reviewr.exe changed'
+    if (($bin -join ',') -ne 'herdr-diff-reviewer.exe') { Fail-Row 'mismatch' "bin\ holds $($bin -join ', ')" }
+    if ((Get-Content -LiteralPath (Join-Path $root 'bin\herdr-diff-reviewer.exe')) -ne 'previous build') {
+        Fail-Row 'mismatch' 'bin\herdr-diff-reviewer.exe changed'
     }
 
-    Write-Host "row: a verified release replaces bin\herdr-reviewr.exe"
+    Write-Host "row: a verified release replaces bin\herdr-diff-reviewer.exe"
     $root = New-PluginRoot 'success'
     $run = Invoke-Install $root $goodUrl
     if ($run.Code -ne 0) { Fail-Row 'success' "exited $($run.Code)" }
     Assert-Prefixed 'success' $run.Lines
     $expected = Join-Path $work 'expected'
     Expand-Archive -LiteralPath $Archive -DestinationPath $expected
-    $want = (Get-FileHash -LiteralPath (Join-Path $expected 'herdr-reviewr.exe')).Hash
-    $got = (Get-FileHash -LiteralPath (Join-Path $root 'bin\herdr-reviewr.exe')).Hash
+    $want = (Get-FileHash -LiteralPath (Join-Path $expected 'herdr-diff-reviewer.exe')).Hash
+    $got = (Get-FileHash -LiteralPath (Join-Path $root 'bin\herdr-diff-reviewer.exe')).Hash
     if ($want -ne $got) { Fail-Row 'success' "installed $got, the release holds $want" }
     $bin = @(Get-ChildItem -LiteralPath (Join-Path $root 'bin') | ForEach-Object { $_.Name })
-    if (($bin -join ',') -ne 'herdr-reviewr.exe') { Fail-Row 'success' "bin\ holds $($bin -join ', ')" }
+    if (($bin -join ',') -ne 'herdr-diff-reviewer.exe') { Fail-Row 'success' "bin\ holds $($bin -join ', ')" }
 
     # GitHub's CDN can 404 an asset for minutes after a release publishes. The install keeps
     # retrying, so a release that appears mid-install still installs.
@@ -132,7 +132,7 @@ try {
     $null = New-Release 'late' $null
     $run = Wait-Install $proc $root
     if ($run.Code -ne 0) { Fail-Row 'late' "exited $($run.Code)" }
-    $got = (Get-FileHash -LiteralPath (Join-Path $root 'bin\herdr-reviewr.exe')).Hash
+    $got = (Get-FileHash -LiteralPath (Join-Path $root 'bin\herdr-diff-reviewer.exe')).Hash
     if ($want -ne $got) { Fail-Row 'late' "installed $got, the release holds $want" }
 
     # herdr started from pwsh 7 hands the build pwsh's PSModulePath, PS7's module dirs first.
@@ -143,7 +143,7 @@ try {
     try { $run = Invoke-Install $root $goodUrl } finally { $env:PSModulePath = $inherited }
     if ($run.Code -ne 0) { Fail-Row 'pwsh' "exited $($run.Code)" }
     Assert-Prefixed 'pwsh' $run.Lines
-    $got = (Get-FileHash -LiteralPath (Join-Path $root 'bin\herdr-reviewr.exe')).Hash
+    $got = (Get-FileHash -LiteralPath (Join-Path $root 'bin\herdr-diff-reviewer.exe')).Hash
     if ($want -ne $got) { Fail-Row 'pwsh' "installed $got, the release holds $want" }
 } finally {
     Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue

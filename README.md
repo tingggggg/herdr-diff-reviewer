@@ -1,8 +1,8 @@
-# herdr-reviewr
+# herdr-diff-reviewer
 
-[![CI](https://github.com/persiyanov/herdr-reviewr/actions/workflows/ci.yml/badge.svg)](https://github.com/persiyanov/herdr-reviewr/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/persiyanov/herdr-reviewr)](https://github.com/persiyanov/herdr-reviewr/releases/latest)
-[![License](https://img.shields.io/github/license/persiyanov/herdr-reviewr)](LICENSE)
+[![CI](https://github.com/tingggggg/herdr-diff-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/tingggggg/herdr-diff-reviewer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/tingggggg/herdr-diff-reviewer)](https://github.com/tingggggg/herdr-diff-reviewer/releases/latest)
+[![License](https://img.shields.io/github/license/tingggggg/herdr-diff-reviewer)](LICENSE)
 
 <p align="center">
   <a href="#install">install</a> · <a href="#quick-start">quick start</a> · <a href="#controls">controls</a> · <a href="#diff-scopes">scopes</a> · <a href="#configuration">configuration</a> · <a href="#limitations">limitations</a> · <a href="CHANGELOG.md">changelog</a>
@@ -10,6 +10,10 @@
 
 A code-review pane for [herdr](https://herdr.dev). Read your agent's diff beside the chat,
 comment on lines, and send the comments back.
+
+> **Based on [herdr-reviewr](https://github.com/persiyanov/herdr-reviewr)** by Dmitry Persiyanov (MIT).
+> herdr-diff-reviewer extends it for multi-repo workspaces and adds review features that upstream does not cover.
+> It installs as its own plugin, `tingggggg.diff-reviewer`.
 
 ![demo](assets/demo.gif)
 
@@ -39,26 +43,26 @@ reviewr never edits your files, never sends on its own, and never posts to your 
 ## Install
 
 ```bash
-herdr plugin install persiyanov/herdr-reviewr
+herdr plugin install tingggggg/herdr-diff-reviewer
 ```
 
 reviewr opens on its own when herdr creates a workspace for a worktree. To open it yourself:
 
 ```bash
-herdr plugin action invoke open --plugin persiyanov.reviewr
+herdr plugin action invoke open --plugin tingggggg.diff-reviewer
 ```
 
 **To update**, reinstall. Your config stays:
 
 ```bash
-herdr plugin uninstall persiyanov.reviewr && herdr plugin install persiyanov/herdr-reviewr
+herdr plugin uninstall tingggggg.diff-reviewer && herdr plugin install tingggggg/herdr-diff-reviewer
 ```
 
-**Without herdr**, run a [release binary](https://github.com/persiyanov/herdr-reviewr/releases/latest)
+**Without herdr**, run a [release binary](https://github.com/tingggggg/herdr-diff-reviewer/releases/latest)
 on any repo. Everything but **Send** and the **last turn** scope works:
 
 ```bash
-herdr-reviewr ~/some/repo
+herdr-diff-reviewer ~/some/repo
 ```
 
 ## Quick start
@@ -78,7 +82,7 @@ To toggle reviewr with a key, add this to `~/.config/herdr/config.toml`:
 [[keys.command]]
 key = "cmd+r"   # many macOS terminals swallow alt+
 type = "plugin_action"
-command = "persiyanov.reviewr.toggle"
+command = "tingggggg.diff-reviewer.toggle"
 ```
 
 On Windows, `cmd` is the Windows key, and Windows takes `cmd+r` first. Use another key, such as
@@ -187,7 +191,7 @@ Flags on the pane command:
 | `--theme <name>` | `catppuccin` | color theme |
 | `--wrap <on\|off>` | `on` | wrap long lines |
 
-Everything else goes in `~/.config/herdr/plugins/config/persiyanov.reviewr/config.toml`. Saving
+Everything else goes in `~/.config/herdr/plugins/config/tingggggg.diff-reviewer/config.toml`. Saving
 it applies at once. An invalid file blocks the pane with the error until you fix it.
 
 ```toml
@@ -319,8 +323,8 @@ your agent focused. `auto_open = false` turns that off.
 
 ### Layouts
 
-To place reviewr in a herdr layout, give a pane `command = "herdr-reviewr"`. If `~/.local/bin`
-isn't on your `PATH`, use `~/.local/state/herdr/plugins/persiyanov.reviewr/bin/herdr-reviewr`.
+To place reviewr in a herdr layout, give a pane `command = "herdr-diff-reviewer"`. If `~/.local/bin`
+isn't on your `PATH`, use `~/.local/state/herdr/plugins/tingggggg.diff-reviewer/bin/herdr-diff-reviewer`.
 On Windows, point it at the plugin's own `bin` folder.
 
 ## Limitations
@@ -349,10 +353,10 @@ On Windows, point it at the plugin's own `bin` folder.
 See [CONTRIBUTING.md](CONTRIBUTING.md). To run your build in herdr:
 
 ```bash
-git clone https://github.com/persiyanov/herdr-reviewr
-cd herdr-reviewr
-just install   # build to bin/herdr-reviewr, re-signed on macOS
-herdr plugin uninstall persiyanov.reviewr
+git clone https://github.com/tingggggg/herdr-diff-reviewer
+cd herdr-diff-reviewer
+just install   # build to bin/herdr-diff-reviewer, re-signed on macOS
+herdr plugin uninstall tingggggg.diff-reviewer
 herdr plugin link .
 ```
 
@@ -363,10 +367,10 @@ Toggle the pane off and on after every `just install`.
 JSON export, marking files reviewed, more named keys, automatic light/dark theme, more themes (`kanagawa`,
 `vesper`, a dark `github`), a theme that follows the terminal, copying through the terminal.
 
-## Sponsors
+## Credits
 
-reviewr is built by one person. If it saves you time,
-[sponsor it](https://github.com/sponsors/persiyanov). Company sponsors get their logo here.
+The original reviewr is built by [Dmitry Persiyanov](https://github.com/persiyanov). If it saves you time,
+[sponsor the original author](https://github.com/sponsors/persiyanov).
 
 ## License
 

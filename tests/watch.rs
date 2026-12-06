@@ -9,9 +9,9 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use common::Repo;
-use herdr_reviewr::turn::{TurnFeed, TurnNews};
-use herdr_reviewr::wake::{Waker, channel};
-use herdr_reviewr::watch::{Batch, GitChange, Watch, WatchEvent};
+use herdr_diff_reviewer::turn::{TurnFeed, TurnNews};
+use herdr_diff_reviewer::wake::{Waker, channel};
+use herdr_diff_reviewer::watch::{Batch, GitChange, Watch, WatchEvent};
 
 /// How long nothing must arrive before a burst counts as over.
 const QUIET: Duration = Duration::from_millis(400);
@@ -285,7 +285,7 @@ fn reviewrs_own_ref_write_is_quiet_and_another_panes_is_not() {
     )
     .unwrap();
 
-    herdr_reviewr::git::write_baseline_ref(r.path(), tree.trim()).unwrap();
+    herdr_diff_reviewer::git::write_baseline_ref(r.path(), tree.trim()).unwrap();
     let own = w.next();
     assert!(!own.git.contains(&GitChange::ReviewrRefs), "our own write: {own:?}");
 
@@ -664,7 +664,7 @@ fn reviewrs_index_copies_report_nothing() {
     let r = repo_with(&["a.txt"]);
     let w = Watched::start(&r);
     // A turn snapshot stages into a private copy under `<git dir>/reviewr/` and writes objects.
-    herdr_reviewr::git::snapshot_worktree(r.path()).unwrap();
+    herdr_diff_reviewer::git::snapshot_worktree(r.path()).unwrap();
     let batch = w.next();
     assert!(batch.is_empty(), "the index copy and its objects are reviewr's own: {batch:?}");
 }

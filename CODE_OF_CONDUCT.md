@@ -6,4 +6,4 @@ The short version: be kind, assume good faith, critique code and ideas rather th
 keep the space welcoming for reviewers and contributors at every experience level.
 
 Report unacceptable behavior privately to the maintainer through
-[GitHub](https://github.com/persiyanov). Reports are handled confidentially.
+[GitHub](https://github.com/tingggggg). Reports are handled confidentially.

@@ -3,7 +3,7 @@
 # kept out of the tape because vhs's lexer can't carry the quoting.
 set -euo pipefail
 
-D="${1:-/tmp/herdr-reviewr-demo}"
+D="${1:-/tmp/herdr-diff-reviewer-demo}"
 rm -rf "$D"
 mkdir -p "$D"
 cd "$D"

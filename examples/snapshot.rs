@@ -5,15 +5,15 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use herdr_reviewr::app::{App, Focus, Tab};
-use herdr_reviewr::export::ExportTarget;
-use herdr_reviewr::forge::{
+use herdr_diff_reviewer::app::{App, Focus, Tab};
+use herdr_diff_reviewer::export::ExportTarget;
+use herdr_diff_reviewer::forge::{
     Check, CheckStatus, Comment, CommentKind, Merge, PrSnapshot, PrState, PrView, Sync,
 };
-use herdr_reviewr::keymap::Keymap;
-use herdr_reviewr::model::Scope;
-use herdr_reviewr::theme::NAMES;
-use herdr_reviewr::{handle_key, handle_mouse, ui};
+use herdr_diff_reviewer::keymap::Keymap;
+use herdr_diff_reviewer::model::Scope;
+use herdr_diff_reviewer::theme::NAMES;
+use herdr_diff_reviewer::{handle_key, handle_mouse, ui};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
@@ -451,8 +451,8 @@ fn frame_html(app: &App, w: u16, h: u16) -> String {
     let buf: Buffer = terminal.backend().buffer().clone();
     let p = app.palette();
     let (base, text) = (
-        hex(p.fill(herdr_reviewr::roles::Fill::Base), "#000"),
-        hex(p.ink(herdr_reviewr::roles::Ink::Text, herdr_reviewr::roles::Fill::Base), "#fff"),
+        hex(p.fill(herdr_diff_reviewer::roles::Fill::Base), "#000"),
+        hex(p.ink(herdr_diff_reviewer::roles::Ink::Text, herdr_diff_reviewer::roles::Fill::Base), "#fff"),
     );
     let mut html = format!("<pre class=\"frame\" style=\"background:{base};color:{text}\">");
     for y in 0..h {

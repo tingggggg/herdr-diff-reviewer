@@ -40,7 +40,7 @@ fn folder_files(parent: &Path, folders: BTreeSet<PathBuf>) -> impl Iterator<Item
 
 /// The engine's cache home. The frecency store lives here, never the worktree
 pub fn cache_dir() -> PathBuf {
-    dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("herdr-reviewr")
+    dirs::cache_dir().unwrap_or_else(std::env::temp_dir).join("herdr-diff-reviewer")
 }
 
 /// One request to the worker.

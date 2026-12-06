@@ -4,10 +4,10 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
-use herdr_reviewr::diff::DiffCache;
-use herdr_reviewr::git;
-use herdr_reviewr::highlight::Highlighter;
-use herdr_reviewr::theme;
+use herdr_diff_reviewer::diff::DiffCache;
+use herdr_diff_reviewer::git;
+use herdr_diff_reviewer::highlight::Highlighter;
+use herdr_diff_reviewer::theme;
 
 fn ms(f: impl FnOnce()) -> f64 {
     let t = Instant::now();
@@ -116,7 +116,7 @@ fn main() {
 
     // Changes tab: set_diff = one `git diff` for both sides + two-side highlight + diff.
     // An untracked file reads raw, never through `git diff`.
-    if let Some(cf) = changed.iter().find(|f| f.kind != herdr_reviewr::model::ChangeKind::Untracked)
+    if let Some(cf) = changed.iter().find(|f| f.kind != herdr_diff_reviewer::model::ChangeKind::Untracked)
     {
         let path = cf.path.clone();
         let base = git::diff_base(git::head_oid(&repo));

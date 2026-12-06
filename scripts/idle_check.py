@@ -10,7 +10,7 @@ catches up at once. Then it types two keys in one write and expects the second (
 once, so a key crossterm already buffered never waits behind a sleep. Exits non-zero on any idle wake, any process start while idle or
 hidden, idle CPU past its bound, a missed edit, or a stranded key. Run after a release build:
 
-    python3 scripts/idle_check.py --binary target/release/herdr-reviewr
+    python3 scripts/idle_check.py --binary target/release/herdr-diff-reviewer
 """
 
 import argparse

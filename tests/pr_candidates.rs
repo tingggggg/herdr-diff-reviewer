@@ -3,9 +3,9 @@
 mod common;
 
 use common::Repo;
-use herdr_reviewr::config::{PluginConfig, plugin_config_in};
-use herdr_reviewr::forge::{Association, PrInputError, assoc_history, fetch_input, resolve_pick};
-use herdr_reviewr::git::{
+use herdr_diff_reviewer::config::{PluginConfig, plugin_config_in};
+use herdr_diff_reviewer::forge::{Association, PrInputError, assoc_history, fetch_input, resolve_pick};
+use herdr_diff_reviewer::git::{
     GitFail, PrLocalState, RepositoryIdentity, ahead_behind_oids, contains_commit,
 };
 use std::io::Write;
@@ -182,7 +182,7 @@ fn every_resolved_base_source_excludes_names() {
     // The worktree parks at main's tip with zero work of its own.
     repo.git(&["switch", "-qC", "work", "main"]);
 
-    herdr_reviewr::git::write_base_pick(repo.path(), "develop").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(repo.path(), "develop").unwrap();
     let local = pr_local(repo.path(), None).expect("pr_local");
     let develop_tip = repo.git(&["rev-parse", "origin/develop"]).trim().to_string();
     assert_eq!(local.base_oid.as_deref(), Some(develop_tip.as_str()), "develop wins the pin");
@@ -193,7 +193,7 @@ fn every_resolved_base_source_excludes_names() {
 fn a_dormant_pick_still_shields_its_name() {
     // An upstream naming an unresolved pick still tracks a base.
     let repo = worktree();
-    herdr_reviewr::git::write_base_pick(repo.path(), "develop").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(repo.path(), "develop").unwrap();
     repo.git(&["config", "branch.work.remote", "origin"]);
     repo.git(&["config", "branch.work.merge", "refs/heads/develop"]);
 
@@ -574,7 +574,7 @@ fn a_glab_checkout_without_push_access_pins_the_merge_request() {
     repo.git(&["config", "branch.work.remote", "origin"]);
     repo.git(&["config", "branch.work.merge", "refs/merge-requests/45/head"]);
     let pin = pr_local(repo.path(), None).unwrap().pin.expect("the merge request pins");
-    assert_eq!((pin.repo.forge(), pin.number), (herdr_reviewr::git::Forge::GitLab, 45));
+    assert_eq!((pin.repo.forge(), pin.number), (herdr_diff_reviewer::git::Forge::GitLab, 45));
     // A GitHub-shaped pull ref on a GitLab remote pins nothing.
     repo.git(&["config", "branch.work.merge", "refs/pull/45/head"]);
     assert!(pr_local(repo.path(), None).unwrap().pin.is_none());
@@ -679,7 +679,7 @@ fn fetch_input_changes_only_with_derived_query_state() {
     assert_ne!(head_changed, names_changed);
 
     // A base pick on this worktree changes the input.
-    herdr_reviewr::git::write_base_pick(repo.path(), "work").unwrap();
+    herdr_diff_reviewer::git::write_base_pick(repo.path(), "work").unwrap();
     let base_changed = fetch_input(repo.path(), None, &defaults()).unwrap();
     assert_ne!(base_changed, head_changed);
 }

@@ -33,7 +33,7 @@ run:
 install:
     cargo build --release
     mkdir -p bin
-    ./scripts/swap-binary.sh target/release/herdr-reviewr bin/herdr-reviewr
+    ./scripts/swap-binary.sh target/release/herdr-diff-reviewer bin/herdr-diff-reviewer
 
 # build release and swap it into the GitHub-installed plugin for local QA (docs/qa-install.md)
 qa-install:
@@ -47,9 +47,9 @@ qa-restore:
 # PTY smoke test of the editor path against a real release binary
 smoke-edit:
     cargo build --release
-    python3 scripts/smoke_edit_file.py --binary target/release/herdr-reviewr
+    python3 scripts/smoke_edit_file.py --binary target/release/herdr-diff-reviewer
 
 # everything the unix CI job runs, locally (the Windows jobs run on CI only)
 ci: fmt-check lint test
     cargo build --release
-    python3 scripts/idle_check.py --binary target/release/herdr-reviewr
+    python3 scripts/idle_check.py --binary target/release/herdr-diff-reviewer

@@ -7,10 +7,10 @@ use std::collections::BTreeSet;
 use std::sync::mpsc;
 
 use common::Repo;
-use herdr_reviewr::app::{App, Tab};
-use herdr_reviewr::model::{CommitPick, Scope};
-use herdr_reviewr::wake::{Waker, channel};
-use herdr_reviewr::world::{self, Refresh, WorldCompletion, WorldInput, WorldJob, WorldSnapshot};
+use herdr_diff_reviewer::app::{App, Tab};
+use herdr_diff_reviewer::model::{CommitPick, Scope};
+use herdr_diff_reviewer::wake::{Waker, channel};
+use herdr_diff_reviewer::world::{self, Refresh, WorldCompletion, WorldInput, WorldJob, WorldSnapshot};
 
 struct Worker {
     jobs: mpsc::Sender<WorldJob>,
@@ -134,7 +134,7 @@ fn steps() -> Vec<Step> {
 }
 
 fn input_for(r: &Repo, scope: Scope, tab: Tab) -> WorldInput {
-    let root = herdr_reviewr::git::toplevel(r.path()).unwrap();
+    let root = herdr_diff_reviewer::git::toplevel(r.path()).unwrap();
     let mut input = App::new(root, scope, Some("main".into())).world_input();
     input.tab = tab;
     if scope == Scope::Commits {
@@ -149,7 +149,7 @@ fn path_limited_equals_full(scope: Scope, tab: Tab) {
     let r = fixture();
     if scope == Scope::LastTurn {
         let tree = r.git(&["rev-parse", "HEAD^{tree}"]).trim().to_string();
-        herdr_reviewr::git::write_baseline_ref(r.path(), &tree).unwrap();
+        herdr_diff_reviewer::git::write_baseline_ref(r.path(), &tree).unwrap();
     }
     let mut worker = Worker::on(&r);
     let input = input_for(&r, scope, tab);
@@ -229,7 +229,7 @@ fn a_full_build_names_what_the_worktree_has_checked_out() {
 #[test]
 fn the_pr_tab_reads_only_the_checkout_and_leaves_the_file_tabs_frozen() {
     let r = fixture();
-    let root = herdr_reviewr::git::toplevel(r.path()).unwrap();
+    let root = herdr_diff_reviewer::git::toplevel(r.path()).unwrap();
     let mut app = App::new(root.clone(), Scope::Uncommitted, Some("main".into()));
     app.reload().unwrap();
     app.set_tab(Tab::Pr).unwrap();
@@ -275,7 +275,7 @@ fn the_pr_tab_reads_only_the_checkout_and_leaves_the_file_tabs_frozen() {
 #[test]
 fn a_worktree_that_stops_being_a_repo_names_no_checkout() {
     let r = fixture();
-    let root = herdr_reviewr::git::toplevel(r.path()).unwrap();
+    let root = herdr_diff_reviewer::git::toplevel(r.path()).unwrap();
     let mut app = App::new(root, Scope::Uncommitted, Some("main".into()));
     app.reload().unwrap();
     assert_eq!(app.worktree_name().1, Some("feature"));
@@ -367,7 +367,7 @@ fn a_batch_rereads_the_open_file_only_when_it_names_it() {
 /// A last-turn worker past its first full build, on the fixture with a baseline at `HEAD`.
 fn last_turn(r: &Repo) -> (Worker, WorldInput) {
     let tree = r.git(&["rev-parse", "HEAD^{tree}"]).trim().to_string();
-    herdr_reviewr::git::write_baseline_ref(r.path(), &tree).unwrap();
+    herdr_diff_reviewer::git::write_baseline_ref(r.path(), &tree).unwrap();
     let mut worker = Worker::on(r);
     let input = input_for(r, Scope::LastTurn, Tab::Changes);
     worker.run(&input, Refresh::Full);
@@ -384,7 +384,7 @@ fn a_path_limited_last_turn_tree_is_the_full_snapshots_tree() {
     let (_, scoped) = worker.run(&input, paths(&["a.txt", "brand new.txt", "b.txt"]));
     let scoped = scoped.expect("a batch re-reads");
     assert!(scoped.touched.is_some(), "by path");
-    let full = herdr_reviewr::git::snapshot_worktree(r.path()).unwrap();
+    let full = herdr_diff_reviewer::git::snapshot_worktree(r.path()).unwrap();
     let ends = scoped.changeset.ends.expect("last-turn has ends");
     assert_eq!(ends.new.as_deref(), Some(full.as_str()), "the same tree id");
 }
@@ -462,7 +462,7 @@ fn a_worktree_index_copy_goes_once_neither_pane_nor_worker_holds_it() {
         worker.join().unwrap();
     };
     // The pane still reviews the worktree, as after a switch back or a herdr too old to connect.
-    let pane = herdr_reviewr::git::lease_session(&input.repo);
+    let pane = herdr_diff_reviewer::git::lease_session(&input.repo);
     build_then_stop();
     assert_eq!(copies(), 1, "a worker that stops under a live pane leaves the session");
     drop(pane);

@@ -3,7 +3,7 @@
 # the backed-up release back. The procedure and its failure modes: docs/qa-install.md.
 set -euo pipefail
 
-NEW="target/release/herdr-reviewr"
+NEW="target/release/herdr-diff-reviewer"
 MANIFEST="herdr-plugin.toml"
 
 # Locate the GitHub install through herdr, which moved its checkout in 0.9.5. Exactly one is expected.
@@ -15,7 +15,7 @@ roots=()
 while IFS= read -r root; do roots+=("$root"); done < <(printf '%s' "$listed" | python3 -c '
 import json, sys
 for plugin in json.load(sys.stdin)["result"]["plugins"]:
-    if plugin["plugin_id"] == "persiyanov.reviewr" and (plugin.get("source") or {}).get("kind") == "github":
+    if plugin["plugin_id"] == "tingggggg.diff-reviewer" and (plugin.get("source") or {}).get("kind") == "github":
         print(plugin["plugin_root"])')
 [ ${#roots[@]} -eq 1 ] || {
   echo "qa-install: expected one installed plugin, found ${#roots[@]}:" >&2
@@ -23,7 +23,7 @@ for plugin in json.load(sys.stdin)["result"]["plugins"]:
   exit 1
 }
 ROOT="${roots[0]}"
-BIN="$ROOT/bin/herdr-reviewr"
+BIN="$ROOT/bin/herdr-diff-reviewer"
 
 # herdr rereads the installed manifest on every plugin call, so it is renamed into place and
 # herdr never reads a half-written file.

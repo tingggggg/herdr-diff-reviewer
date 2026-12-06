@@ -1,5 +1,5 @@
 # The demo recording, through the installed release; needs git, herdr, jq, vhs. Regenerate with:
-# VERSION=$(awk -F'"' '/^version = / {print $2; exit}' herdr-plugin.toml) && herdr plugin install persiyanov/herdr-reviewr --ref "v$VERSION" --yes && vhs assets/demo.tape
+# VERSION=$(awk -F'"' '/^version = / {print $2; exit}' herdr-plugin.toml) && herdr plugin install tingggggg/herdr-diff-reviewer --ref "v$VERSION" --yes && vhs assets/demo.tape
 
 Require git
 Require herdr
@@ -17,8 +17,8 @@ Set TypingSpeed 45ms
 
 # --- Hidden setup: a temp repo with a committed baseline + an uncommitted edit to review ---
 Hide
-Type "BIN=$(bash assets/demo-bin.sh) && bash assets/demo-fixture.sh /tmp/herdr-reviewr-demo || exit 1" Enter
-Type "bash /tmp/herdr-reviewr-demo/.git/reviewr-demo/demo-session $BIN || exit 1" Enter
+Type "BIN=$(bash assets/demo-bin.sh) && bash assets/demo-fixture.sh /tmp/herdr-diff-reviewer-demo || exit 1" Enter
+Type "bash /tmp/herdr-diff-reviewer-demo/.git/reviewr-demo/demo-session $BIN || exit 1" Enter
 Show
 
 # --- The review loop ---

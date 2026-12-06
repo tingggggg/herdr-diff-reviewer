@@ -2,10 +2,10 @@
 # herdr's `[[build]]` step: put this platform's release binary in bin/; `plugin link` skips it.
 set -euo pipefail
 
-NAME="herdr-reviewr"
+NAME="herdr-diff-reviewer"
 # Every line this step prints starts with the plugin's name, as the action lines do.
 SAY="reviewr"
-REPO="persiyanov/herdr-reviewr"
+REPO="tingggggg/herdr-diff-reviewer"
 
 # The root from this script's place: build commands may not receive herdr's runtime env.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,7 +24,7 @@ case "$os-$arch" in
   Linux-aarch64 | Linux-arm64) target="aarch64-unknown-linux-musl" ;;
   Linux-x86_64)              target="x86_64-unknown-linux-musl" ;;
   *)
-    echo "$SAY: no prebuilt binary for $os-$arch, build with 'cargo build --release' and copy target/release/herdr-reviewr into bin/" >&2
+    echo "$SAY: no prebuilt binary for $os-$arch, build with 'cargo build --release' and copy target/release/herdr-diff-reviewer into bin/" >&2
     exit 1
     ;;
 esac
@@ -79,7 +79,7 @@ link_binary() {
     echo "$SAY: warning: could not link $1/$NAME" >&2
   fi
 }
-link_binary "$HOME/.local/state/herdr/plugins/persiyanov.reviewr/bin"
+link_binary "$HOME/.local/state/herdr/plugins/tingggggg.diff-reviewer/bin"
 if [ -d "$HOME/.local/bin" ]; then
   link_binary "$HOME/.local/bin"
 fi

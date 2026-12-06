@@ -926,8 +926,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "herdr-reviewr"
-version = "0.52.2"
+name = "herdr-diff-reviewer"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "arboard",

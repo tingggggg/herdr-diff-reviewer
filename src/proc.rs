@@ -263,14 +263,14 @@ mod tests {
     #[test]
     fn a_program_name_drops_the_directory_on_either_separator_and_a_windows_extension() {
         let rows = [
-            ("target/debug/herdr-reviewr", "herdr-reviewr"),
-            (r"C:\Users\me\plugin\bin\herdr-reviewr.exe", "herdr-reviewr"),
-            (r"C:\plugin\bin\herdr-reviewr.EXE", "herdr-reviewr"),
+            ("target/debug/herdr-diff-reviewer", "herdr-diff-reviewer"),
+            (r"C:\Users\me\plugin\bin\herdr-diff-reviewer.exe", "herdr-diff-reviewer"),
+            (r"C:\plugin\bin\herdr-diff-reviewer.EXE", "herdr-diff-reviewer"),
             (r"C:\Program Files\Microsoft VS Code\Code.exe", "Code"),
             (r"C:\Users\me\AppData\Roaming\npm\code.CMD", "code"),
             ("C:/tools/edit.bat", "edit"),
-            ("herdr-reviewr", "herdr-reviewr"),
-            ("/usr/bin/herdr-reviewr-helper", "herdr-reviewr-helper"),
+            ("herdr-diff-reviewer", "herdr-diff-reviewer"),
+            ("/usr/bin/herdr-diff-reviewer-helper", "herdr-diff-reviewer-helper"),
             ("/usr/bin/notepad++", "notepad++"),
             ("/opt/app.d/run.sh", "run.sh"),
             ("é.exe", "é"),

@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::OnceLock;
 
-use herdr_reviewr::app::App;
-use herdr_reviewr::model::Scope;
+use herdr_diff_reviewer::app::App;
+use herdr_diff_reviewer::model::Scope;
 use tempfile::TempDir;
 
 #[allow(unused_imports)]
@@ -32,7 +32,7 @@ impl FakeTarget {
     }
 }
 
-impl herdr_reviewr::export::ExportTarget for FakeTarget {
+impl herdr_diff_reviewer::export::ExportTarget for FakeTarget {
     fn label(&self) -> &'static str {
         "fake"
     }
@@ -223,8 +223,8 @@ pub fn typed(app: &mut App, text: &str) {
 }
 
 /// A minimal open-PR snapshot to override per test: `PrSnapshot { .., ..pr_snapshot() }`.
-pub fn pr_snapshot() -> herdr_reviewr::forge::PrSnapshot {
-    use herdr_reviewr::forge::{Merge, PrSnapshot, PrState, Sync};
+pub fn pr_snapshot() -> herdr_diff_reviewer::forge::PrSnapshot {
+    use herdr_diff_reviewer::forge::{Merge, PrSnapshot, PrState, Sync};
     PrSnapshot {
         number: 1,
         title: "t".into(),
@@ -246,8 +246,8 @@ pub fn pr_snapshot() -> herdr_reviewr::forge::PrSnapshot {
 }
 
 /// A minimal PR comment to override per test.
-pub fn comment() -> herdr_reviewr::forge::Comment {
-    use herdr_reviewr::forge::{Comment, CommentKind};
+pub fn comment() -> herdr_diff_reviewer::forge::Comment {
+    use herdr_diff_reviewer::forge::{Comment, CommentKind};
     Comment {
         kind: CommentKind::Comment,
         author: "ann".into(),
@@ -264,14 +264,14 @@ pub fn comment() -> herdr_reviewr::forge::Comment {
 }
 
 /// Switch to `tab` and run its deferred reload, as the event loop does.
-pub fn enter_tab(app: &mut App, tab: herdr_reviewr::app::Tab) {
+pub fn enter_tab(app: &mut App, tab: herdr_diff_reviewer::app::Tab) {
     app.set_tab(tab).unwrap();
     land_world(app);
 }
 
 /// Land the queued world refresh synchronously, as the worker's completion would.
 pub fn land_world(app: &mut App) {
-    let snapshot = herdr_reviewr::world::build(&app.world_input()).unwrap();
+    let snapshot = herdr_diff_reviewer::world::build(&app.world_input()).unwrap();
     app.reconcile_world(snapshot);
     app.world_request = None;
 }
@@ -288,7 +288,7 @@ pub fn app_on_split(repo: &Repo) -> App {
 
 /// A unified row's content, for tests that read unified rows; panics on a split pair.
 pub trait UnifiedRow {
-    fn unified(&self) -> &herdr_reviewr::diff::Row;
+    fn unified(&self) -> &herdr_diff_reviewer::diff::Row;
 
     fn text(&self) -> String {
         self.unified().text()
@@ -299,8 +299,8 @@ pub trait UnifiedRow {
     }
 }
 
-impl UnifiedRow for herdr_reviewr::split::Visible {
-    fn unified(&self) -> &herdr_reviewr::diff::Row {
+impl UnifiedRow for herdr_diff_reviewer::split::Visible {
+    fn unified(&self) -> &herdr_diff_reviewer::diff::Row {
         self.row().expect("a unified row")
     }
 }
@@ -309,7 +309,7 @@ impl UnifiedRow for herdr_reviewr::split::Visible {
 pub fn app_on_config(repo: &Repo, toml: &str) -> App {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("config.toml"), toml).unwrap();
-    let config = herdr_reviewr::config::plugin_config_in(dir.path()).unwrap();
+    let config = herdr_diff_reviewer::config::plugin_config_in(dir.path()).unwrap();
     let mut app = App::new(repo.path_buf(), Scope::Uncommitted, None);
     app.seed_from_config(&config);
     app.set_plugin_config(config);

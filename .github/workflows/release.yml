@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
   # Sigstore-signed build provenance for every release asset, verifiable by anyone via
-  # `gh attestation verify <asset> --repo persiyanov/herdr-reviewr`.
+  # `gh attestation verify <asset> --repo tingggggg/herdr-diff-reviewer`.
   id-token: write
   attestations: write
 
@@ -25,7 +25,7 @@ jobs:
       - uses: taiki-e/create-gh-release-action@v1
         with:
           changelog: CHANGELOG.md
-          title: herdr-reviewr $version
+          title: herdr-diff-reviewer $version
           draft: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -45,12 +45,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Build, archive as herdr-reviewr-<target>.tar.gz (.zip on Windows) with a .sha256 sidecar,
+      # Build, archive as herdr-diff-reviewer-<target>.tar.gz (.zip on Windows) with a .sha256 sidecar,
       # and upload: the installers download exactly these names.
       - uses: taiki-e/upload-rust-binary-action@v1
         id: upload
         with:
-          bin: herdr-reviewr
+          bin: herdr-diff-reviewer
           target: ${{ matrix.target }}
           archive: $bin-$target
           tar: unix

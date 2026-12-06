@@ -105,7 +105,7 @@ fn process_info(dir: &Path, pane: &str, line: &str) -> String {
                 r#"{{"result":{{"process_info":{{"pane_id":"{pane}","shell_pid":1}}}}}}"#
             );
         }
-        r#"{"pid":9,"name":"herdr-reviewr","argv0":"herdr-reviewr","argv":["/plugin/bin/herdr-reviewr"],"cwd":"/w"}"#
+        r#"{"pid":9,"name":"herdr-diff-reviewer","argv0":"herdr-diff-reviewer","argv":["/plugin/bin/herdr-diff-reviewer"],"cwd":"/w"}"#
     } else {
         r#"{"pid":7,"name":"zsh","argv0":"zsh","argv":["-zsh"],"cwd":"/"}"#
     };

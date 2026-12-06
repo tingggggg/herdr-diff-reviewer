@@ -11,7 +11,7 @@ use common::{Repo, fake_herdr, fixture, herdr_calls, herdr_error};
 use serde_json::{Value, json};
 
 fn reviewr_bin() -> &'static str {
-    env!("CARGO_BIN_EXE_herdr-reviewr")
+    env!("CARGO_BIN_EXE_herdr-diff-reviewer")
 }
 
 /// One `pane process-info` answer for `pane` holding `processes`.
@@ -32,7 +32,7 @@ fn process(argv0: &str, argv: &[&str]) -> Value {
 
 /// The review UI as a plugin pane runs it.
 fn review_ui() -> Value {
-    process("herdr-reviewr", &["/plugin/bin/herdr-reviewr"])
+    process("herdr-diff-reviewer", &["/plugin/bin/herdr-diff-reviewer"])
 }
 
 /// One `pane list` answer holding `panes`.
@@ -422,13 +422,13 @@ fn manifest_runs_the_binary_directly_for_every_pane_action_and_event() {
 
     let panes = commands("panes");
     assert_eq!(panes.len(), 1);
-    assert_eq!(panes[0].1, ["bin/herdr-reviewr"]);
+    assert_eq!(panes[0].1, ["bin/herdr-diff-reviewer"]);
 
     // Each action runs itself by its own id, one binding on every OS.
     let mut ids = Vec::new();
     for (table, command) in commands("actions") {
         let id = table["id"].as_str().unwrap();
-        assert_eq!(command, ["bin/herdr-reviewr", "--action", id]);
+        assert_eq!(command, ["bin/herdr-diff-reviewer", "--action", id]);
         ids.push(id.to_owned());
     }
     ids.sort_unstable();
@@ -436,7 +436,7 @@ fn manifest_runs_the_binary_directly_for_every_pane_action_and_event() {
 
     let mut auto_open_events = commands("events")
         .into_iter()
-        .filter(|(_, command)| command == &["bin/herdr-reviewr", "--action", "auto-open"])
+        .filter(|(_, command)| command == &["bin/herdr-diff-reviewer", "--action", "auto-open"])
         .map(|(table, _)| table["on"].as_str().unwrap().to_owned())
         .collect::<Vec<_>>();
     auto_open_events.sort_unstable();
@@ -537,7 +537,7 @@ fn a_pane_running_the_review_ui_counts_however_it_was_launched() {
         "w1:p1",
         &json!([
             process("cargo", &["cargo", "run"]),
-            process("target/debug/herdr-reviewr", &["target/debug/herdr-reviewr"]),
+            process("target/debug/herdr-diff-reviewer", &["target/debug/herdr-diff-reviewer"]),
         ]),
     );
 
@@ -562,8 +562,8 @@ fn a_windows_pane_counts_through_its_one_reported_process() {
     let dir = tempfile::tempdir().unwrap();
     // herdr on Windows reports one process per pane, `.exe` in either case.
     for exe in [
-        r"C:\Users\me\.config\herdr\plugins\github\persiyanov.reviewr-1a2b\bin\herdr-reviewr.exe",
-        r"C:\Users\me\.config\herdr\plugins\github\persiyanov.reviewr-1a2b\bin\herdr-reviewr.EXE",
+        r"C:\Users\me\.config\herdr\plugins\github\tingggggg.diff-reviewer-1a2b\bin\herdr-diff-reviewer.exe",
+        r"C:\Users\me\.config\herdr\plugins\github\tingggggg.diff-reviewer-1a2b\bin\herdr-diff-reviewer.EXE",
     ] {
         procinfo(dir.path(), "w1:p1", &json!([process(exe, &[exe])]));
 
@@ -580,7 +580,7 @@ fn a_review_ui_started_with_ui_flags_still_counts() {
     procinfo(
         dir.path(),
         "w1:p1",
-        &json!([process("herdr-reviewr", &["herdr-reviewr", "--base", "main", "/repo"])]),
+        &json!([process("herdr-diff-reviewer", &["herdr-diff-reviewer", "--base", "main", "/repo"])]),
     );
 
     let output = run("close", dir.path());
@@ -594,10 +594,10 @@ fn a_flag_run_never_counts_as_the_review_ui() {
     let dir = tempfile::tempdir().unwrap();
     // A non-UI flag run is not the review UI, so `open` opens over it.
     let flag_runs: [&[&str]; 2] =
-        [&["herdr-reviewr", "--action", "toggle"], &["herdr-reviewr", "/repo", "--action"]];
+        [&["herdr-diff-reviewer", "--action", "toggle"], &["herdr-diff-reviewer", "/repo", "--action"]];
     for argv in flag_runs {
         reset(dir.path());
-        procinfo(dir.path(), "w1:p1", &json!([process("herdr-reviewr", argv)]));
+        procinfo(dir.path(), "w1:p1", &json!([process("herdr-diff-reviewer", argv)]));
 
         let output = run_open(dir.path());
 
@@ -758,8 +758,8 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
     let home = tempfile::tempdir().unwrap();
     let root = tempfile::tempdir().unwrap();
     fs::create_dir_all(root.path().join("bin")).unwrap();
-    fs::write(root.path().join("bin/herdr-reviewr"), "#!/bin/sh\n").unwrap();
-    fs::set_permissions(root.path().join("bin/herdr-reviewr"), fs::Permissions::from_mode(0o755))
+    fs::write(root.path().join("bin/herdr-diff-reviewer"), "#!/bin/sh\n").unwrap();
+    fs::set_permissions(root.path().join("bin/herdr-diff-reviewer"), fs::Permissions::from_mode(0o755))
         .unwrap();
     let run_close = || {
         action("close", dir.path())
@@ -773,9 +773,9 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
 
     assert!(output.status.success(), "{}", stderr(&output));
     let state_link =
-        home.path().join(".local/state/herdr/plugins/persiyanov.reviewr/bin/herdr-reviewr");
-    assert_eq!(fs::read_link(&state_link).unwrap(), root.path().join("bin/herdr-reviewr"));
-    let bin_link = home.path().join(".local/bin/herdr-reviewr");
+        home.path().join(".local/state/herdr/plugins/tingggggg.diff-reviewer/bin/herdr-diff-reviewer");
+    assert_eq!(fs::read_link(&state_link).unwrap(), root.path().join("bin/herdr-diff-reviewer"));
+    let bin_link = home.path().join(".local/bin/herdr-diff-reviewer");
     assert!(!bin_link.exists(), "~/.local/bin must not be created for the link");
 
     // With `~/.local/bin` present the second link lands, re-pointing a symlink.
@@ -783,7 +783,7 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
     std::os::unix::fs::symlink("/nonexistent/old", &bin_link).unwrap();
     let output = run_close();
     assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(fs::read_link(&bin_link).unwrap(), root.path().join("bin/herdr-reviewr"));
+    assert_eq!(fs::read_link(&bin_link).unwrap(), root.path().join("bin/herdr-diff-reviewer"));
 
     // A link that already names the live binary is left in place.
     let inode =
@@ -796,7 +796,7 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
     // A re-point swaps the link in one step and leaves nothing beside it.
     let other = tempfile::tempdir().unwrap();
     fs::create_dir_all(other.path().join("bin")).unwrap();
-    fs::copy(root.path().join("bin/herdr-reviewr"), other.path().join("bin/herdr-reviewr"))
+    fs::copy(root.path().join("bin/herdr-diff-reviewer"), other.path().join("bin/herdr-diff-reviewer"))
         .unwrap();
     let done = std::sync::atomic::AtomicBool::new(false);
     let missing = std::thread::scope(|scope| {
@@ -817,7 +817,7 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
                 .output()
                 .unwrap();
             assert!(output.status.success(), "{}", stderr(&output));
-            assert_eq!(fs::read_link(&bin_link).unwrap(), live.join("bin/herdr-reviewr"));
+            assert_eq!(fs::read_link(&bin_link).unwrap(), live.join("bin/herdr-diff-reviewer"));
         }
         done.store(true, std::sync::atomic::Ordering::Relaxed);
         reader.join().unwrap()
@@ -827,7 +827,7 @@ fn an_action_repoints_the_stable_launch_paths_at_the_live_plugin_root() {
         .unwrap()
         .map(|entry| entry.unwrap().file_name())
         .collect();
-    assert_eq!(names, ["herdr-reviewr"]);
+    assert_eq!(names, ["herdr-diff-reviewer"]);
 
     // Anything but a symlink at the path is a user's own, and survives.
     fs::remove_file(&bin_link).unwrap();
@@ -880,7 +880,7 @@ fn an_open_reports_the_pane_it_opened() {
     assert_eq!(
         open,
         format!(
-            "plugin pane open --plugin persiyanov.reviewr --entrypoint pane --placement split \
+            "plugin pane open --plugin tingggggg.diff-reviewer --entrypoint pane --placement split \
              --target-pane w1:p1 --direction right --cwd {} --focus",
             env!("CARGO_MANIFEST_DIR")
         )

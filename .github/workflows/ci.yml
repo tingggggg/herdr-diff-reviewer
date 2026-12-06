@@ -49,7 +49,7 @@ jobs:
       # An idle pane wakes for nothing and starts nothing; an edit still reaches it.
       - name: Idle check
         if: runner.os != 'Windows'
-        run: python3 scripts/idle_check.py --binary target/release/herdr-reviewr
+        run: python3 scripts/idle_check.py --binary target/release/herdr-diff-reviewer
 
   macos:
     name: macos · watcher · idle check
@@ -69,7 +69,7 @@ jobs:
       - name: Idle check
         run: |
           cargo build --release
-          python3 scripts/idle_check.py --binary target/release/herdr-reviewr
+          python3 scripts/idle_check.py --binary target/release/herdr-diff-reviewer
 
   windows-plugin:
     name: windows · install · herdr smoke
@@ -88,7 +88,7 @@ jobs:
         id: package
         uses: taiki-e/upload-rust-binary-action@v1
         with:
-          bin: herdr-reviewr
+          bin: herdr-diff-reviewer
           target: x86_64-pc-windows-msvc
           archive: $bin-$target
           tar: unix
@@ -104,10 +104,10 @@ jobs:
 
       - name: Toggle reviewr in a headless herdr
         shell: powershell
-        run: .\scripts\windows-herdr-smoke.ps1 -Reviewr target\x86_64-pc-windows-msvc\release\herdr-reviewr.exe
+        run: .\scripts\windows-herdr-smoke.ps1 -Reviewr target\x86_64-pc-windows-msvc\release\herdr-diff-reviewer.exe
 
       # The build Windows QA runs: link a checkout with this in `bin\`.
       - uses: actions/upload-artifact@v7
         with:
-          name: herdr-reviewr-x86_64-pc-windows-msvc
-          path: target/x86_64-pc-windows-msvc/release/herdr-reviewr.exe
+          name: herdr-diff-reviewer-x86_64-pc-windows-msvc
+          path: target/x86_64-pc-windows-msvc/release/herdr-diff-reviewer.exe
