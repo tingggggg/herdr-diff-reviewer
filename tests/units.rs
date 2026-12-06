@@ -34,7 +34,7 @@ fn repo(dir: &Path, file: &str) {
 /// The changed paths of the uncommitted scope, as a real build of `root` lists them.
 fn changes(root: &Path) -> Vec<(String, ChangeKind)> {
     let top = git::toplevel(root).expect("the root reads as a worktree");
-    assert_eq!(top, root, "the root itself is the reviewed tree");
+    assert_eq!(git::canonical(&top), root, "the root itself is the reviewed tree");
     let mut input = App::new(top, Scope::Uncommitted, None).world_input();
     input.tab = Tab::Changes;
     let built = world::build(&input).expect("the build succeeds");
