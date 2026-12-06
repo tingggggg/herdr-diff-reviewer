@@ -446,7 +446,7 @@ fn a_worktree_index_copy_goes_once_neither_pane_nor_worker_holds_it() {
     let r = fixture();
     let input = input_for(&r, Scope::Uncommitted, Tab::Changes);
     let copies = || {
-        let dir = std::fs::read_dir(r.path().join(".git/reviewr")).unwrap();
+        let dir = std::fs::read_dir(r.path().join(".git/diff-reviewer")).unwrap();
         dir.flatten().filter(|e| e.file_name().to_string_lossy().starts_with("index-")).count()
     };
     // One full build, then the worker stops, as the event loop's does when it ends.
