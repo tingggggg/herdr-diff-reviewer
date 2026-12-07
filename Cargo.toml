@@ -81,7 +81,7 @@ terminput = "0.5.15"
 terminput-crossterm = "0.4.11"
 # The waits, events and pipe cancel no safe wrapper offers: the frame loop's wait on console input
 # and its wake event, and cancelling a herdr subscription's read. The features are already on in the tree.
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_IO", "Win32_System_Threading"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_IO", "Win32_System_Threading"] }
 
 [dev-dependencies]
 # The Windows input parser's tests run on every OS (`src/input/vt.rs`).
