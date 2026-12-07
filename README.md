@@ -15,6 +15,8 @@ comment on lines, and send the comments back.
 > herdr-diff-reviewer extends it for multi-repo workspaces and adds review features that upstream does not cover.
 > It installs as its own plugin, `tingggggg.diff-reviewer`.
 
+![demo](assets/demo.gif)
+
 - **Folder of repos** — open on a folder that holds several repos and folders without git, and
   every folder's changes show in one file tree. [More below](#review-a-folder-of-repos).
 - **Diff review** — the agent's changes, syntax-highlighted.

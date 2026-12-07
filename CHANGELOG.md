@@ -6,6 +6,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **The README demo GIF is back**, showing a folder of repos: comments on a folder without git and on a repo, sent to the agent, and the review updating as it answers. `assets/demo.py` records it with agg.
+
 ## [1.0.0] — 2026-12-07
 
 The first herdr-diff-reviewer release, based on herdr-reviewr 0.52.2.
