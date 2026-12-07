@@ -45,7 +45,8 @@ folderB/
 
 - [x] 建立獨立 GitHub repo、改外掛 id
 - [x] 內部命名空間（git ref、`.git` 目錄、pane 標籤、訊息前綴）和原版分開
-- [ ] 發 v0.1.0 release、加 `herdr-plugin` topic、更新 README
+- [x] 發 v1.0.0 release（上游已用過 v0.1.0）
+- [ ] 加 `herdr-plugin` topic、README 換上新的 demo GIF
 
 ## 跟上游同步
 
